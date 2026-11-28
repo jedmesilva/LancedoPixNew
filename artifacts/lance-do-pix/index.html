@@ -757,11 +757,8 @@ header .cta {
 .bid-guidance {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--ln);
-  border-radius: var(--r-lg);
-  background: var(--sf);
+  gap: 10px;
+  padding: 0 2px;
 }
 
 .bid-guidance[hidden] {
@@ -772,10 +769,8 @@ header .cta {
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--r-round);
-  background: var(--bn);
+  width: 20px;
+  height: 20px;
   color: var(--gt);
 }
 
@@ -786,35 +781,20 @@ header .cta {
 
 .bid-guidance-copy {
   margin: 0;
-  padding-top: 2px;
+  padding-top: 1px;
   color: var(--mu);
   font: 500 13px/1.5 var(--font-body);
   text-wrap: pretty;
 }
 
-.bid-guidance[data-tone="urgent"] {
-  border-color: color-mix(in srgb,var(--al) 28%,var(--ln));
-  background: color-mix(in srgb,var(--al) 6%,var(--sf));
-}
-
 .bid-guidance[data-tone="urgent"] .bid-guidance-icon {
-  background: color-mix(in srgb,var(--al) 14%,var(--sf));
   color: var(--al);
-}
-
-.bid-guidance[data-tone="leading"] .bid-guidance-icon {
-  background: color-mix(in srgb,var(--gr) 18%,var(--sf));
 }
 
 @media (max-width: 480px) {
   .bid-guidance {
-    gap: 10px;
-    padding: 12px 14px;
-  }
-
-  .bid-guidance-icon {
-    width: 30px;
-    height: 30px;
+    gap: 8px;
+    padding-inline: 2px;
   }
 }
 
