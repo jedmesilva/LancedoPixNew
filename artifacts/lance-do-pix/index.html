@@ -1067,6 +1067,17 @@ header .cta {
   font-variant-numeric: tabular-nums;
 }
 
+.history-empty {
+  display: grid;
+  min-height: 72px;
+  place-items: center;
+  padding: 18px 12px;
+  border-top: 1px solid var(--ln);
+  color: var(--mu);
+  font-size: 13px;
+  text-align: center;
+}
+
 .recent-bid[data-rank="1"] {
   min-height: 86px;
   margin: 2px 0 0;
@@ -3540,7 +3551,7 @@ function paintHist(animateLatest=false){
   const previousPositions=animateLatest&&!reducedMotionPreference.matches
     ?new Map([...history.children].map(row=>[row.dataset.historyKey,row.getBoundingClientRect().top]))
     :null;
-  history.innerHTML=A.H.slice(0,4).map((h,index)=>{
+  const rows=A.H.slice(0,4).map((h,index)=>{
     const currentLeader=index===0&&A.leader>=0&&(A.phase==='live'||A.phase==='paused');
     const rank=index+1,name=escapeHistoryText(Server.cfg.N[h.n]??'Participante');
     const value=escapeHistoryText(brl(h.v));
@@ -3556,6 +3567,7 @@ function paintHist(animateLatest=false){
       +(currentLeader?'<span class="history-current-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 5 5 5-8 5 8 5-5-2 14H4L2 5Z"/><path d="M4 19h16"/></svg></span>':'<span class="wn-tm" aria-hidden="true">'+remainingTime+'<small>'+(remainingSeconds<60?(remainingSeconds===1?'restante':'restantes'):'restante')+'</small></span>')
       +'</div>';
   }).join('');
+  history.innerHTML=rows||'<div class="history-empty" role="status">Nenhum lance nesta disputa ainda. Os lances aparecerão aqui.</div>';
   if(!animateLatest||!previousPositions)return;
   for(const row of history.children){
     const previousTop=previousPositions.get(row.dataset.historyKey);
@@ -3576,7 +3588,7 @@ function paintHist(animateLatest=false){
   }
 }
 function paintHistorySection({animateLatest=false,animateVisibility=true}={}){
-  const visible=A.phase!=='soon'&&A.phase!=='ended'&&A.phase!=='none'&&A.H.length>0;
+  const visible=A.phase==='live'||A.phase==='paused';
   transitionVisibility($('rec'),visible,{animate:animateVisibility,duration:260});
   paintHist(animateLatest);
 }
