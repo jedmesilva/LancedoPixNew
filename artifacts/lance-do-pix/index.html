@@ -3659,7 +3659,7 @@ function paintBid(){
   const timerLabel=confirming?(confirmationSlow?'Aguardando atualização do servidor':'Confirmando resultado'):none?'Nenhuma disputa ativa':paused?'Cronômetro pausado':live&&noLeader?'Tempo para o primeiro lance':'Tempo até a vitória';
   $('lvs').textContent=none?'Sem disputa ativa':paused?'Disputa pausada':confirming?'Finalizando disputa':'Disputa ao vivo';
   $('lvg').dataset.p=none?'none':paused?'paused':confirming?'confirming':'live';
-  $('bl').textContent=none?'Status':openingBid?'Lance atual':noLeader?'Primeiro lance':'Lance atual';
+  $('bl').textContent=none?'Status':openingBid?'Lance inicial':noLeader?'Primeiro lance':'Lance atual';
   $('bv').textContent=brl(openingBid?Server.minBid():A.value);
   $('whoText').textContent=none?'Nenhuma disputa ativa no momento.':noLeader?'Abertura':n;
   $('clk').hidden=confirming;
