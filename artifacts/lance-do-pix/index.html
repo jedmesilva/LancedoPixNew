@@ -3123,8 +3123,21 @@ const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart
 const plural=(n,um,varios)=>n+' '+(n===1?um:varios);
 const dur=s=>{const m=Math.floor(s/60),r=s%60;return [m&&plural(m,'minuto','minutos'),r&&plural(r,'segundo','segundos')].filter(Boolean).join(' e ')};
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const fdt=t=>{const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),k=Math.round((day(n)-day(d))/864e5);
-  return (k===0?'Hoje':k===1?'Ontem':d.getDate()+' '+MES[d.getMonth()])+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const auctionEndedLabel=(endedAt,current)=>{
+  if(endedAt==null)return current?'Em andamento':'Data indisponível';
+  const d=new Date(endedAt),n=new Date();
+  if(!Number.isFinite(d.getTime()))return 'Data indisponível';
+  const elapsed=n.getTime()-d.getTime();
+  if(elapsed<0)return 'Em andamento';
+  const minutes=Math.floor(elapsed/60000);
+  if(minutes<60)return 'Há '+Math.max(1,minutes)+' min';
+  const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
+  const days=Math.floor((day(n)-day(d))/864e5);
+  const time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if(days===0)return 'Hoje às '+time;
+  if(days===1)return 'Ontem às '+time;
+  return d.getDate()+' '+MES[d.getMonth()]+'. às '+time;
+};
 const S=[{id:'live',l:'ao vivo',c:'Ao vivo',s:()=>'Disputa rolando. Dê o maior lance e mantenha a posição por '+dur(TOTAL)+' para vencer.'},
 {id:'paused',l:'pausada',c:'Pausada',s:()=>'O tempo está parado. A disputa continua de onde parou assim que for retomada.'},
 {id:'ended',l:'encerrada',c:'Encerrada',s:n=>'Há um vencedor. '+n+' venceu a disputa e ganhou o prêmio.'},
@@ -3630,7 +3643,7 @@ $('amx').onclick=()=>am.close();$('balb').onclick=openAm;
 am.addEventListener('click',e=>{const r=am.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)am.close()});
 /* ═══ 9. CONTA · avatar, modal de conta, meus leilões e sessão ═══
    paintAvatar, paintAcct, paintAuctions (paintMine chama os três) e paintSession. Regras: Server.myBids, redeem, logout. */
-const ST={won:['w','Venceu'],leading:['l','Ganhando'],outbid:['','Superado'],lost:['','Não venceu']};
+const ST={won:['w','Venceu'],leading:['l','Ganhando'],outbid:['','Lance superado'],lost:['','Lance superado']};
 const CKS=lucideMarkup('check',14);
 const ini=()=>U.name.trim().charAt(0).toUpperCase();
 let redemptionBidId=null;
@@ -3730,9 +3743,10 @@ function userAuctions(){
   for(const bid of Server.myBids()){
     let auction=groups.get(bid.round);
     if(!auction){
-      auction={round:bid.round,prize:bid.prize,bids:[]};
+      auction={round:bid.round,prize:bid.prize,bids:[],endedAt:bid.endedAt};
       groups.set(bid.round,auction);
     }
+    if(bid.endedAt!=null)auction.endedAt=bid.endedAt;
     auction.bids.push(bid);
   }
   return [...groups.values()].map(auction=>{
@@ -3744,7 +3758,8 @@ function userAuctions(){
     );
     return {
       ...auction,
-      at:Math.max(...auction.bids.map(bid=>bid.at)),
+      endedAt:current?null:auction.endedAt,
+      current,
       bidCount:auction.bids.length,
       highestValue:highestBid.value,
       winningBid,
@@ -3757,7 +3772,7 @@ function userAuctions(){
 function auctionHTML(auction){
   const [c,l]=ST[auction.status],won=auction.status==='won',b=auction.winningBid;
   return '<div class="bi'+(won&&!b.redeemed?' on':'')+'" role="listitem">'
-    +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">Leilão '+auction.round+' · '+plural(auction.bidCount,'lance','lances')+' · último em '+fdt(auction.at)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
+    +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">Leilão '+auction.round+' · '+plural(auction.bidCount,'lance','lances')+' · '+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
     +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
     +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
     +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Solicitação registrada</b><span>Status: aguardando processamento manual</span><small>A transferência Pix ainda não é automática.</small></div>':'')

@@ -13,6 +13,11 @@ export interface Bid {
   round: number;
   value: number;
   at: number;
+  /**
+     * Unix timestamp in milliseconds when the dispute ended.
+     * @nullable
+     */
+  endedAt: number | null;
   prize: number;
   bonus: number;
   /** @nullable */

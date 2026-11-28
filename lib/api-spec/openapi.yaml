@@ -315,12 +315,13 @@ components:
         round: { type: integer }
         value: { type: number }
         at: { type: integer }
+        endedAt: { type: [integer, "null"], description: Unix timestamp in milliseconds when the dispute ended. }
         prize: { type: number }
         bonus: { type: number }
         res: { type: [string, "null"], enum: [won, lost, null] }
         redeemed: { type: boolean }
         status: { type: string, enum: [won, leading, outbid] }
-      required: [id, round, value, at, prize, bonus, res, redeemed, status]
+      required: [id, round, value, at, endedAt, prize, bonus, res, redeemed, status]
     LanceState:
       type: object
       properties:
