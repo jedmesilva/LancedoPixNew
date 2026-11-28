@@ -1228,6 +1228,21 @@ header .cta {
   margin-top: 0;
 }
 
+.history-current-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--gt);
+}
+
+.history-current-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 .wn.hr .wn-k {
   color: var(--mu);
   font-size: max(11px,calc(12px * var(--s,1)));
@@ -3458,6 +3473,7 @@ function paintHist(animateLatest=false){
     ?new Map([...history.children].map(row=>[row.dataset.historyKey,row.getBoundingClientRect().top]))
     :null;
   history.innerHTML=A.H.slice(0,4).map((h,index)=>{
+    const currentLeader=index===0&&A.leader>=0&&(A.phase==='live'||A.phase==='paused');
     const rank=index+1,name=escapeHistoryText(Server.cfg.N[h.n]??'Participante');
     const value=escapeHistoryText(brl(h.v));
     const label=escapeHistoryText(agoLabel((Server.now()-h.at)/1000));
@@ -3466,9 +3482,11 @@ function paintHist(animateLatest=false){
     const remainingTime=escapeHistoryText(formatRemainingBidTime(remainingSeconds));
     const scale=(.86-index*.08).toFixed(2),opacity=(1-index*.09).toFixed(2);
     const key=String(h.at)+'-'+String(h.n)+'-'+String(h.v);
-    return '<div class="wn hr" data-history-key="'+key+'" data-rank="'+rank+'" style="--s:'+scale+';--o:'+opacity+'" role="listitem" aria-label="'+rank+'º lance, '+name+', '+value+', '+label+', superado quando faltavam '+remainingLabel+'">'
+    const historyStatus=currentLeader?'lance atual':'superado quando faltavam '+remainingLabel;
+    return '<div class="wn hr" data-history-key="'+key+'" data-rank="'+rank+'" data-current="'+currentLeader+'" style="--s:'+scale+';--o:'+opacity+'" role="listitem" aria-label="'+rank+'º lance, '+name+', '+value+', '+label+', '+historyStatus+'">'
       +'<div class="wn-lb"><span class="wn-k">'+label+'</span><strong class="wn-vl">'+value+'</strong><b>'+name+'</b></div>'
-      +'<span class="wn-tm" aria-hidden="true">'+remainingTime+'<small>'+(remainingSeconds<60?(remainingSeconds===1?'restante':'restantes'):'restante')+'</small></span></div>';
+      +(currentLeader?'<span class="history-current-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 5 5 5-8 5 8 5-5-2 14H4L2 5Z"/><path d="M4 19h16"/></svg></span>':'<span class="wn-tm" aria-hidden="true">'+remainingTime+'<small>'+(remainingSeconds<60?(remainingSeconds===1?'restante':'restantes'):'restante')+'</small></span>')
+      +'</div>';
   }).join('');
   if(!animateLatest||!previousPositions)return;
   for(const row of history.children){

@@ -588,10 +588,11 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
   };
 
   const leader = currentBids[0] ?? null;
-  const previousBids = currentBids.slice(1, 5);
-  const history = previousBids.map((bid, index) => {
-    const overtakingBid = currentBids[index];
-    // Pair each bid with the next event and use its persisted deadline.
+  const recentBids = currentBids.slice(0, 4);
+  const history = recentBids.map((bid, index) => {
+    // Include the current leader so the first accepted bid appears immediately.
+    // Older bids are paired with the newer event that superseded them.
+    const overtakingBid = index > 0 ? currentBids[index - 1] : null;
     const secondsRemainingWhenOvertaken =
       overtakingBid?.createdAt
         ? secondsRemainingAtOvertake(bid.expiresAt, overtakingBid.createdAt)
