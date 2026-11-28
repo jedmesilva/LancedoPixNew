@@ -1941,6 +1941,42 @@ html:has(dialog[open]) {
   padding-top: 2px;
 }
 
+.ac-profile {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ac-profile:focus-visible {
+  outline: 2px solid var(--gr);
+  outline-offset: 5px;
+}
+.ac-profile-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.ac-profile-name {
+  overflow: hidden;
+  color: var(--tx);
+  font: 800 22px var(--font-display);
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-profile:hover .ac-profile-name {
+  color: var(--gt);
+}
+.ac-profile-arrow {
+  flex: none;
+  margin-left: auto;
+  color: var(--mu);
+}
+
 #ac .mx,
 #bm .mx {
   flex: none;
@@ -2063,18 +2099,44 @@ html:has(dialog[open]) {
   margin-top: 16px;
 }
 
-#ep .profile-security {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--ln);
+#ep .profile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 20px 0 18px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--bg);
 }
 
-#ep .profile-security .ey {
-  margin-bottom: 4px;
+#ep .profile-tab {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 4px);
+  background: transparent;
+  color: var(--mu);
+  font: 700 14px var(--font-body);
+  cursor: pointer;
 }
 
-#ep .profile-security .nt {
-  padding-top: 2px;
+#ep .profile-tab[aria-selected="true"] {
+  background: var(--sf);
+  color: var(--tx);
+  box-shadow: 0 1px 4px var(--sd);
+}
+
+#ep .profile-tab:focus-visible {
+  outline: 2px solid var(--gr);
+  outline-offset: 2px;
+}
+
+#ep .profile-panel[hidden] {
+  display: none;
+}
+
+#ep .profile-intro {
+  margin: 0 0 18px;
 }
 
 /* Botão Google: segue as diretrizes de marca (logo G original, cores e texto Roboto Medium, claro e escuro). */
@@ -2582,28 +2644,34 @@ try {
 <div id="amc" hidden role="status" style="text-align:center"><span class="ck" id="rk"></span><h3 class="rtl" id="rt"></h3><p class="vs" id="rd"></p><p class="nt" id="rn"></p>
 <button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Alterar valor</button></div>
 <div class="sim" id="amsim" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--ln)"><em>Simulação de status do pagamento</em></div></dialog>
-<dialog id="ac" aria-labelledby="act"><div class="mh"><div class="id"><span class="av" id="acv" aria-hidden="true"></span><div><h2 id="act"></h2><p class="nt" id="acm"></p></div></div><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="ac" aria-labelledby="act"><div class="mh"><button class="id ac-profile" id="account-profile" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-open-profile"><span class="av" id="acv" aria-hidden="true"></span><span class="ac-profile-copy"><span class="ac-profile-name" id="act"></span><span class="nt" id="acm"></span></span><svg class="ac-profile-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="cd"><div class="ey">Meus créditos</div><div class="bv" id="acb"></div><p class="nt">Créditos para dar lances</p><button class="cta" id="aca" type="button">Adicionar créditos</button></section>
 <button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus leilões</b><small id="acs"></small></span><span class="tg w" id="acg" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
  <button class="lk theme-row" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Ativar modo escuro" data-testid="switch-theme"><span><b>Aparência</b><small id="theme-value">Modo claro</small></span><span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span></button>
- <button class="lk" id="acedit" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-edit-profile"><span><b>Editar perfil</b><small>Nome e senha</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="cta g" id="aco" type="button">Sair da conta</button></dialog>
-<dialog id="ep" aria-labelledby="ept"><div class="mh"><div class="id"><button class="mx bk" id="epb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="ept">Editar perfil</h2></div><button class="mx" id="epx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="ep" aria-labelledby="ept"><div class="mh"><div class="id"><button class="mx bk" id="epb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="ept">Perfil</h2></div><button class="mx" id="epx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="profile-tabs" role="tablist" aria-label="Opções do perfil" id="profile-tabs">
+  <button class="profile-tab" id="profile-tab-data" type="button" role="tab" aria-selected="true" aria-controls="profile-panel-data" tabindex="0" data-testid="tab-profile-data">Dados pessoais</button>
+  <button class="profile-tab" id="profile-tab-password" type="button" role="tab" aria-selected="false" aria-controls="profile-panel-password" tabindex="-1" data-testid="tab-profile-password">Alterar senha</button>
+</div>
+<section class="profile-panel" id="profile-panel-data" role="tabpanel" aria-labelledby="profile-tab-data">
+<p class="nt profile-intro">Atualize os dados que aparecem na sua conta.</p>
 <form id="profile-form" novalidate>
 <div class="tf"><label for="profile-name">Nome</label><input id="profile-name" type="text" autocomplete="name" maxlength="80" aria-describedby="profile-name-error" data-testid="input-profile-name"><p class="fe" id="profile-name-error" role="alert" hidden></p></div>
 <p class="ok" id="profile-status" role="status" hidden></p><p class="er" id="profile-error" role="alert" hidden></p>
-<button class="cta" id="profile-save" type="submit" data-testid="button-save-profile">Salvar nome</button>
+<button class="cta" id="profile-save" type="submit" data-testid="button-save-profile">Salvar dados</button>
 </form>
-<section class="profile-security" aria-labelledby="password-title">
-<div class="ey" id="password-title">Senha</div>
-<div id="password-form" role="group" aria-label="Alterar senha">
-<div class="tf"><label for="current-password">Senha atual</label><input id="current-password" type="password" autocomplete="off" aria-describedby="current-password-error" data-testid="input-current-password"><p class="fe" id="current-password-error" role="alert" hidden></p></div>
-<div class="tf"><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="off" minlength="8" aria-describedby="new-password-error password-hint" data-testid="input-new-password"><p class="fe" id="new-password-error" role="alert" hidden></p><p class="nt" id="password-hint">Use pelo menos 8 caracteres.</p></div>
-<div class="tf"><label for="confirm-password">Confirmar nova senha</label><input id="confirm-password" type="password" autocomplete="off" aria-describedby="confirm-password-error" data-testid="input-confirm-password"><p class="fe" id="confirm-password-error" role="alert" hidden></p></div>
+</section>
+<section class="profile-panel" id="profile-panel-password" role="tabpanel" aria-labelledby="profile-tab-password" hidden>
+<p class="nt profile-intro">Confirme sua senha atual para definir uma nova.</p>
+<form id="password-form" novalidate>
+<div class="tf"><label for="current-password">Senha atual</label><input id="current-password" type="password" autocomplete="current-password" aria-describedby="current-password-error" data-testid="input-current-password"><p class="fe" id="current-password-error" role="alert" hidden></p></div>
+<div class="tf"><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-error password-hint" data-testid="input-new-password"><p class="fe" id="new-password-error" role="alert" hidden></p><p class="nt" id="password-hint">Use pelo menos 8 caracteres.</p></div>
+<div class="tf"><label for="confirm-password">Confirmar nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" aria-describedby="confirm-password-error" data-testid="input-confirm-password"><p class="fe" id="confirm-password-error" role="alert" hidden></p></div>
 <p class="profile-note" role="note">A senha é armazenada como hash seguro. A recuperação por e-mail ainda não está disponível.</p>
 <p class="ok" id="password-status" role="status" hidden></p>
-<button class="cta g" id="password-save" type="button" data-testid="button-change-password">Alterar senha</button>
-</div>
+<button class="cta g" id="password-save" type="submit" data-testid="button-change-password">Alterar senha</button>
+</form>
 </section></dialog>
 <dialog id="bm" aria-labelledby="bmt"><div class="mh"><div class="id"><button class="mx bk" id="bmb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="bmt">Meus leilões</h2></div><button class="mx" id="bmx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p class="nt" id="bms"></p>
@@ -3935,6 +4003,35 @@ $('bmx').onclick=()=>bm.close();
 $('bml').onclick=e=>{const b=e.target.closest('[data-redeem]');if(b)openRedemption(b.dataset.redeem)};
 $('aco').onclick=()=>Server.logout();
 const profileForm=$('profile-form');
+const passwordForm=$('password-form');
+const profileTabPanels=[
+  [$('profile-tab-data'),$('profile-panel-data')],
+  [$('profile-tab-password'),$('profile-panel-password')],
+];
+function activateProfileTab(activeTab){
+  profileTabPanels.forEach(([tab,panel])=>{
+    const selected=tab===activeTab;
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex=selected?0:-1;
+    panel.hidden=!selected;
+  });
+}
+const profileTabList=$('profile-tabs');
+profileTabPanels.forEach(([tab])=>tab.addEventListener('click',()=>activateProfileTab(tab)));
+profileTabList.addEventListener('keydown',event=>{
+  const current=profileTabPanels.findIndex(([tab])=>tab===document.activeElement);
+  if(current<0)return;
+  let next=current;
+  if(event.key==='ArrowRight')next=(current+1)%profileTabPanels.length;
+  else if(event.key==='ArrowLeft')next=(current+profileTabPanels.length-1)%profileTabPanels.length;
+  else if(event.key==='Home')next=0;
+  else if(event.key==='End')next=profileTabPanels.length-1;
+  else return;
+  event.preventDefault();
+  const nextTab=profileTabPanels[next][0];
+  activateProfileTab(nextTab);
+  nextTab.focus();
+});
 const passwordFields=[
   ['current-password','current-password-error'],
   ['new-password','new-password-error'],
@@ -3942,6 +4039,7 @@ const passwordFields=[
 ];
 function resetProfileEditor(){
   profileForm.reset();
+  passwordForm.reset();
   $('profile-name').value=U.name;
   fieldError('profile-name','profile-name-error','');
   $('profile-status').textContent='';$('profile-status').hidden=true;
@@ -3950,7 +4048,15 @@ function resetProfileEditor(){
   $('password-status').textContent='';$('password-status').hidden=true;
   $('profile-save').disabled=$('password-save').disabled=false;
 }
-$('acedit').onclick=()=>{resetProfileEditor();ep.showModal();$('profile-name').focus()};
+function openProfileEditor(section='data'){
+  resetProfileEditor();
+  const password=section==='password';
+  const activeTab=password?profileTabPanels[1][0]:profileTabPanels[0][0];
+  activateProfileTab(activeTab);
+  ep.showModal();
+  $(password?'current-password':'profile-name').focus();
+}
+$('account-profile').onclick=()=>openProfileEditor('data');
 $('epb').onclick=$('epx').onclick=()=>ep.close();
 $('theme-toggle').onclick=toggleTheme;
 profileForm.addEventListener('submit',async event=>{
@@ -3977,7 +4083,8 @@ $('profile-name').addEventListener('input',()=>{
 passwordFields.forEach(([input,error])=>$(input).addEventListener('input',()=>{
   fieldError(input,error,'');$('password-status').hidden=true;
 }));
-$('password-save').addEventListener('click',async()=>{
+passwordForm.addEventListener('submit',async event=>{
+  event.preventDefault();
   const current=$('current-password').value;
   const next=$('new-password').value;
   const confirm=$('confirm-password').value;
