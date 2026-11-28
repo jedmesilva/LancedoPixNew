@@ -28,9 +28,9 @@ CATÁLOGO (componente: classes > quem desenha)
   Botão: .cta .cta.g
   Status simulado de pagamento de recarga: .sim (Pix ainda não integrado)
   Modal: dialog .mh .mx .id > #hm #vm #am #ac #bm #lo
-  Chip de status: .tg (.w venceu, .l ganhando) > paintBids, paintAcct
+  Chip de status: .tg (.w venceu, .l ganhando) > paintAuctions, paintAcct
   Linha de menu: .lk > paintAcct
-  Item de lance: .bi .tp .vl .dt .pr > paintBids
+  Item de leilão: .bi .tp .vl .dt .pr > paintAuctions
   Campo e sugestões: .fld .sg > paintAm
   QR, badge e código: .qr .bd .cc .cpy > qr(), amView
   Entrar (modal #lo): .gb .or .tf .pw .sh .fe .er .ok .tb .rot > paintAuth
@@ -1906,8 +1906,8 @@ html:has(dialog[open]) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   19. TELAS DE MODAL · conta, meus lances e sessão
-   #ac Conta, #bm Meus lances, #lo Entrar (Google ou e-mail). .id = linha de identidade (avatar + nome + e-mail).
+   19. TELAS DE MODAL · conta, meus leilões e sessão
+   #ac Conta, #bm Meus leilões, #lo Entrar (Google ou e-mail). .id = linha de identidade (avatar + nome + e-mail).
    ══════════════════════════════════════════════════════════ */
 
 .id {
@@ -2536,7 +2536,7 @@ try {
 <div class="sp"><span>1</span><div><b>Dê um lance maior que o atual</b><p>O mínimo é <data data-how="step"></data> a mais que o lance atual.</p></div></div>
 <div class="sp"><span>2</span><div><b>Seu lance precisa continuar sendo o maior por <data data-how="dur"></data></b><p>Se ninguém superar nesse tempo, você vence.</p></div></div>
 <div class="sp"><span>3</span><div><b>Um lance maior pode superar o seu</b><p>Se alguém der um lance maior que o seu, você perde a posição de maior lance. Você pode dar um novo lance maior para superar o atual e voltar à posição.</p></div></div>
-<div class="sp"><span>4</span><div><b>Você venceu a disputa</b><p>O prêmio é seu e você pode resgatá-lo a qualquer momento, em Meus lances.</p></div></div>
+<div class="sp"><span>4</span><div><b>Você venceu a disputa</b><p>O prêmio é seu e você pode resgatá-lo a qualquer momento, em Meus leilões.</p></div></div>
 <div class="ey">Critério de vitória</div>
 <p class="nt">A vitória é concedida quando ninguém supera o maior lance durante <data data-how="dur"></data>.</p>
 <div class="ey">Detalhamento</div>
@@ -2569,7 +2569,7 @@ try {
 <div class="sim" id="amsim" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--ln)"><em>Simulação de status do pagamento</em></div></dialog>
 <dialog id="ac" aria-labelledby="act"><div class="mh"><div class="id"><span class="av" id="acv" aria-hidden="true"></span><div><h2 id="act"></h2><p class="nt" id="acm"></p></div></div><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="cd"><div class="ey">Meus créditos</div><div class="bv" id="acb"></div><p class="nt">Créditos para dar lances</p><button class="cta" id="aca" type="button">Adicionar créditos</button></section>
-<button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus lances</b><small id="acs"></small></span><span class="tg w" id="acg" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus leilões</b><small id="acs"></small></span><span class="tg w" id="acg" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
  <button class="lk theme-row" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Ativar modo escuro" data-testid="switch-theme"><span><b>Aparência</b><small id="theme-value">Modo claro</small></span><span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span></button>
  <button class="lk" id="acedit" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-edit-profile"><span><b>Editar perfil</b><small>Nome e senha</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="cta g" id="aco" type="button">Sair da conta</button></dialog>
@@ -2590,7 +2590,7 @@ try {
 <button class="cta g" id="password-save" type="button" data-testid="button-change-password">Alterar senha</button>
 </div>
 </section></dialog>
-<dialog id="bm" aria-labelledby="bmt"><div class="mh"><div class="id"><button class="mx bk" id="bmb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="bmt">Meus lances</h2></div><button class="mx" id="bmx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="bm" aria-labelledby="bmt"><div class="mh"><div class="id"><button class="mx bk" id="bmb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="bmt">Meus leilões</h2></div><button class="mx" id="bmx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p class="nt" id="bms"></p>
 <div id="bml" role="list"></div></dialog>
 <dialog id="rdm" aria-labelledby="rdmt"><div class="mh"><div class="id"><button class="mx bk" id="rdback" type="button" aria-label="Voltar para a chave Pix" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="rdmt">Resgatar prêmio</h2></div><button class="mx" id="rdx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -3628,9 +3628,9 @@ $('amg').onclick=gen;$('apa').onclick=$('rg2').onclick=amBack;
 $('rc').onclick=async()=>{if(W.pay.state==='paid')am.close();else{await Server.pix.discard();await gen()}};
 $('amx').onclick=()=>am.close();$('balb').onclick=openAm;
 am.addEventListener('click',e=>{const r=am.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)am.close()});
-/* ═══ 9. CONTA · avatar, modal de conta, meus lances e sessão ═══
-   paintAvatar, paintAcct, paintBids (paintMine chama os três) e paintSession. Regras: Server.myBids, redeem, logout. */
-const ST={won:['w','Venceu'],leading:['l','Ganhando'],outbid:['','Superado']};
+/* ═══ 9. CONTA · avatar, modal de conta, meus leilões e sessão ═══
+   paintAvatar, paintAcct, paintAuctions (paintMine chama os três) e paintSession. Regras: Server.myBids, redeem, logout. */
+const ST={won:['w','Venceu'],leading:['l','Ganhando'],outbid:['','Superado'],lost:['','Não venceu']};
 const CKS=lucideMarkup('check',14);
 const ini=()=>U.name.trim().charAt(0).toUpperCase();
 let redemptionBidId=null;
@@ -3718,29 +3718,60 @@ function toggleTheme(){
   paintThemeSetting();
 }
 function paintAcct(){
-  const L=Server.myBids(),n=Server.redeemable(),g=$('acg');
+  const auctions=userAuctions(),n=Server.redeemable(),g=$('acg');
   $('acv').textContent=ini();$('act').textContent=U.name;$('acm').textContent=U.testAccount?U.email+' · Conta de teste':U.email;
   $('acb').textContent=brl(W.bal);
-  $('acs').textContent=L.length?plural(L.length,'lance','lances'):'Nenhum lance ainda';
+  $('acs').textContent=auctions.length?plural(auctions.length,'leilão disputado','leilões disputados'):'Nenhum leilão disputado';
   g.hidden=n<1;g.textContent=n+' para resgatar';
   paintThemeSetting();
 }
-function bidHTML(b){
-  const [c,l]=ST[b.status],won=b.status==='won';
+function userAuctions(){
+  const groups=new Map();
+  for(const bid of Server.myBids()){
+    let auction=groups.get(bid.round);
+    if(!auction){
+      auction={round:bid.round,prize:bid.prize,bids:[]};
+      groups.set(bid.round,auction);
+    }
+    auction.bids.push(bid);
+  }
+  return [...groups.values()].map(auction=>{
+    const winningBid=auction.bids.find(bid=>bid.status==='won')??null;
+    const current=auction.round===A.round&&(A.phase==='live'||A.phase==='paused');
+    const highestBid=auction.bids.reduce(
+      (highest,bid)=>bid.value>highest.value?bid:highest,
+      auction.bids[0],
+    );
+    return {
+      ...auction,
+      at:Math.max(...auction.bids.map(bid=>bid.at)),
+      bidCount:auction.bids.length,
+      highestValue:highestBid.value,
+      winningBid,
+      status:winningBid?'won':current
+        ?auction.bids.some(bid=>bid.status==='leading')?'leading':'outbid'
+        :'lost',
+    };
+  });
+}
+function auctionHTML(auction){
+  const [c,l]=ST[auction.status],won=auction.status==='won',b=auction.winningBid;
   return '<div class="bi'+(won&&!b.redeemed?' on':'')+'" role="listitem">'
-    +'<div class="tp"><div><b class="vl">'+brl(b.value)+'</b><span class="dt">'+fdt(b.at)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
-    +'<div class="pr"><span>Prêmio da disputa</span><b>'+brl(b.prize)+'</b></div>'
+    +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">Leilão '+auction.round+' · '+plural(auction.bidCount,'lance','lances')+' · último em '+fdt(auction.at)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
+    +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
     +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
     +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Solicitação registrada</b><span>Status: aguardando processamento manual</span><small>A transferência Pix ainda não é automática.</small></div>':'')
     +(won&&!b.redeemed?'<button class="cta" type="button" data-redeem="'+b.id+'">Resgatar prêmio</button>':'')
     +'</div>';
 }
-function paintBids(){
-  const L=Server.myBids();
-  $('bms').textContent=L.length?plural(L.length,'lance','lances'):'';
-  $('bml').innerHTML=L.length?L.map(bidHTML).join(''):'<p class="nt">Você ainda não deu nenhum lance. Entre numa disputa e dê o primeiro.</p>';
+function paintAuctions(){
+  const auctions=userAuctions();
+  $('bms').textContent=auctions.length?plural(auctions.length,'leilão disputado','leilões disputados'):'';
+  $('bml').innerHTML=auctions.length
+    ?auctions.map(auctionHTML).join('')
+    :'<p class="nt">Você ainda não disputou nenhum leilão. Dê o primeiro lance para ele aparecer aqui.</p>';
 }
-function paintMine(){paintAvatar();paintAcct();paintBids()}
+function paintMine(){paintAvatar();paintAcct();paintAuctions()}
 function paintSession(){
   const on=U.signedIn;
   $('balb').hidden=$('avb').hidden=!on;$('lgb').hidden=on;
@@ -3751,7 +3782,7 @@ function paintSession(){
 $('avb').onclick=()=>{paintAcct();ac.showModal()};
 $('acx').onclick=()=>ac.close();
 $('aca').onclick=()=>{ac.close();openAm()};
-$('acl').onclick=()=>{ac.close();paintBids();bm.showModal()};
+$('acl').onclick=()=>{ac.close();paintAuctions();bm.showModal()};
 $('bmb').onclick=()=>{bm.close();paintAcct();ac.showModal()};
 $('bmx').onclick=()=>bm.close();
 $('bml').onclick=e=>{const b=e.target.closest('[data-redeem]');if(b)openRedemption(b.dataset.redeem)};
