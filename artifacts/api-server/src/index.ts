@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import app from "./app";
 import { logger } from "./lib/logger";
-import { startDisputeEngine } from "./lib/lance";
+import { getLanceState, startDisputeEngine } from "./lib/lance";
 import { attachLanceRealtime } from "./lib/realtime";
 
 const rawPort = process.env["PORT"];
@@ -19,7 +19,14 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 const server = createServer(app);
-attachLanceRealtime(server);
+attachLanceRealtime(server, async () => {
+  const state = await getLanceState(null);
+  return {
+    cfg: state.cfg,
+    auction: state.auction,
+    serverTime: state.serverTime,
+  };
+});
 
 server.on("error", (err) => {
   logger.error({ err }, "Error listening on port");

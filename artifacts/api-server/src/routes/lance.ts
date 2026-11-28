@@ -11,6 +11,7 @@ import { getCurrentUser } from "../lib/auth";
 const router: IRouter = Router();
 
 router.get("/lance/state", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
   const user = await getCurrentUser(req);
   const state = await getLanceState(user);
   res.json(GetLanceStateResponse.parse(state));

@@ -1,14 +1,141 @@
 import type { Server as HttpServer } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
+import type { LanceStateOutput } from "@workspace/api-zod";
 import { logger } from "./logger";
 
 const WEBSOCKET_PATH = "/api/lance/ws";
 const MAX_CLIENTS = 1_000;
 
+export type PublicLanceSnapshot = Pick<
+  LanceStateOutput,
+  "cfg" | "auction" | "serverTime"
+>;
+
+type PublicSnapshotLoader = () => Promise<PublicLanceSnapshot>;
+
 let realtimeServer: WebSocketServer | null = null;
 let revision = 0;
+let loadPublicSnapshot: PublicSnapshotLoader | null = null;
+let latestSnapshot: PublicLanceSnapshot | null = null;
+let latestSnapshotRevision = -1;
+let snapshotLoadInFlight = false;
+let snapshotLoadQueued = false;
 
-export function attachLanceRealtime(server: HttpServer): void {
+function sendMessage(
+  client: WebSocket,
+  message: Record<string, unknown>,
+): void {
+  if (client.readyState !== WebSocket.OPEN) return;
+  client.send(JSON.stringify(message), (error) => {
+    if (!error) return;
+    logger.warn({ err: error }, "Could not publish Lance do Pix update");
+    client.terminate();
+  });
+}
+
+function broadcastSnapshotUnavailable(snapshotRevision: number): void {
+  const websocketServer = realtimeServer;
+  if (!websocketServer) return;
+  for (const client of websocketServer.clients) {
+    sendMessage(client, {
+      type: "snapshot_unavailable",
+      revision: snapshotRevision,
+    });
+  }
+}
+
+function broadcastSnapshot(
+  snapshot: PublicLanceSnapshot,
+  snapshotRevision: number,
+): void {
+  const websocketServer = realtimeServer;
+  if (!websocketServer) return;
+  for (const client of websocketServer.clients) {
+    sendMessage(client, {
+      type: "state_changed",
+      revision: snapshotRevision,
+      state: snapshot,
+    });
+  }
+}
+
+function publishLatestSnapshot(): void {
+  if (!loadPublicSnapshot) return;
+  if (snapshotLoadInFlight) {
+    snapshotLoadQueued = true;
+    return;
+  }
+
+  snapshotLoadInFlight = true;
+  const requestedRevision = revision;
+  void loadPublicSnapshot()
+    .then((snapshot) => {
+      if (requestedRevision !== revision) return;
+      latestSnapshot = snapshot;
+      latestSnapshotRevision = requestedRevision;
+      broadcastSnapshot(snapshot, requestedRevision);
+    })
+    .catch((error: unknown) => {
+      logger.error({ err: error }, "Could not load public Lance do Pix state");
+      if (requestedRevision === revision) {
+        broadcastSnapshotUnavailable(requestedRevision);
+      }
+    })
+    .finally(() => {
+      snapshotLoadInFlight = false;
+      if (snapshotLoadQueued || latestSnapshotRevision !== revision) {
+        snapshotLoadQueued = false;
+        publishLatestSnapshot();
+      }
+    });
+}
+
+function sendInitialSnapshot(client: WebSocket, force = false): void {
+  if (client.readyState !== WebSocket.OPEN) return;
+  if (!force && latestSnapshot && latestSnapshotRevision === revision) {
+    sendMessage(client, {
+      type: "state_snapshot",
+      revision,
+      state: latestSnapshot,
+    });
+    return;
+  }
+  if (!loadPublicSnapshot) {
+    sendMessage(client, { type: "snapshot_unavailable", revision });
+    return;
+  }
+
+  const requestedRevision = revision;
+  void loadPublicSnapshot()
+    .then((snapshot) => {
+      if (client.readyState !== WebSocket.OPEN) return;
+      if (requestedRevision !== revision) {
+        return;
+      }
+      latestSnapshot = snapshot;
+      latestSnapshotRevision = requestedRevision;
+      sendMessage(client, {
+        type: "state_snapshot",
+        revision: requestedRevision,
+        state: snapshot,
+      });
+    })
+    .catch((error: unknown) => {
+      logger.error({ err: error }, "Could not load initial Lance do Pix state");
+      if (client.readyState === WebSocket.OPEN) {
+        sendMessage(client, {
+          type: "snapshot_unavailable",
+          revision: requestedRevision,
+        });
+      }
+    });
+}
+
+export function attachLanceRealtime(
+  server: HttpServer,
+  getPublicSnapshot: PublicSnapshotLoader,
+): void {
+  loadPublicSnapshot = getPublicSnapshot;
   const websocketServer = new WebSocketServer({
     noServer: true,
     maxPayload: 1_024,
@@ -56,36 +183,53 @@ export function attachLanceRealtime(server: HttpServer): void {
 
   websocketServer.on("connection", (client) => {
     alive.add(client);
+    let lastSnapshotRequestAt = 0;
     client.on("pong", () => alive.add(client));
+    client.on("message", (data) => {
+      let message: unknown;
+      try {
+        message = JSON.parse(data.toString());
+      } catch {
+        return;
+      }
+      if (
+        message &&
+        typeof message === "object" &&
+        "type" in message &&
+        message.type === "request_snapshot"
+      ) {
+        const now = Date.now();
+        if (now - lastSnapshotRequestAt < 1_000) return;
+        lastSnapshotRequestAt = now;
+        sendInitialSnapshot(
+          client,
+          "force" in message && message.force === true,
+        );
+      }
+    });
     client.on("error", (error) => {
       logger.debug({ err: error }, "Lance do Pix WebSocket client error");
     });
-    client.send(JSON.stringify({ type: "connected", revision }));
+    sendMessage(client, { type: "connected", revision });
+    sendInitialSnapshot(client);
   });
 
   server.once("close", () => {
     clearInterval(heartbeat);
     for (const client of websocketServer.clients) client.close();
     websocketServer.close();
+    realtimeServer = null;
+    loadPublicSnapshot = null;
   });
 
   realtimeServer = websocketServer;
 }
 
 export function notifyLanceStateChanged(): void {
-  const websocketServer = realtimeServer;
-  if (!websocketServer) return;
+  if (!realtimeServer) return;
 
   revision += 1;
-  const message = JSON.stringify({ type: "state_changed", revision });
-  for (const client of websocketServer.clients) {
-    if (client.readyState !== WebSocket.OPEN) continue;
-    client.send(message, (error) => {
-      if (!error) return;
-      logger.warn({ err: error }, "Could not publish Lance do Pix update");
-      client.terminate();
-    });
-  }
+  publishLatestSnapshot();
 }
 
 export function getLanceActiveConnections(): number {

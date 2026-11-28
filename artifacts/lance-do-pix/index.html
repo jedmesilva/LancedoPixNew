@@ -2766,6 +2766,8 @@ const Server = (() => {
   let refreshQueued = false;
   let latestRevision = 0;
   let realtimeStarted = false;
+  let hasConnectedOnce = false;
+  let pendingBidAmount = null;
   let paymentExpiryRefreshId = null;
 
   const r2 = n => Math.round(n * 100) / 100;
@@ -2823,13 +2825,11 @@ const Server = (() => {
     }
   };
 
-  async function refresh(initial = false) {
-    const requestedAt = Date.now();
-    const value = await getLanceState({ cache: "no-store" });
+  function applySnapshot(value, requestedAt, receivedAt, initial = false) {
     const key = stableKey(value);
     const previousRound = A.round;
     const previousValue = A.value;
-    apply(value, requestedAt, Date.now());
+    apply(value, requestedAt, receivedAt);
     const notice = document.getElementById("lae");
     if (notice) notice.hidden = true;
     if (initial) {
@@ -2853,7 +2853,68 @@ const Server = (() => {
     if (W.pay?.state === "pending") emit("payTick");
   }
 
+  function applyPublicSnapshot(snapshot) {
+    if (
+      !state ||
+      !snapshot ||
+      !snapshot.cfg ||
+      !snapshot.auction ||
+      !Number.isFinite(snapshot.serverTime)
+    ) {
+      return false;
+    }
+
+    const ownLeaderBid =
+      U.signedIn &&
+      (pendingBidAmount === snapshot.auction.value ||
+        state.bids.some(
+          bid =>
+            bid.round === snapshot.auction.round &&
+            bid.value === snapshot.auction.value,
+        ));
+    const auction = {
+      ...snapshot.auction,
+      leader: ownLeaderBid ? 0 : snapshot.auction.leader,
+    };
+    const bids = state.bids.map(bid => {
+      if (bid.round !== auction.round) return bid;
+      const isOwnLeaderBid = ownLeaderBid && bid.value === auction.value;
+      if (auction.phase === "ended" || auction.phase === "soon") {
+        return {
+          ...bid,
+          status: isOwnLeaderBid ? "won" : "outbid",
+          res: isOwnLeaderBid ? "won" : "lost",
+        };
+      }
+      if (auction.phase !== "live" && auction.phase !== "paused") return bid;
+      return {
+        ...bid,
+        status: isOwnLeaderBid ? "leading" : "outbid",
+      };
+    });
+    const value = {
+      ...state,
+      cfg: snapshot.cfg,
+      auction,
+      serverTime: snapshot.serverTime,
+      bids,
+      redeemable: bids.filter(
+        bid => bid.status === "won" && !bid.redeemed,
+      ).length,
+    };
+    const receivedAt = Date.now();
+    applySnapshot(value, receivedAt, receivedAt);
+    return true;
+  }
+
+  async function refresh(initial = false) {
+    const requestedAt = Date.now();
+    const value = await getLanceState({ cache: "no-store" });
+    applySnapshot(value, requestedAt, Date.now(), initial);
+  }
+
   async function send(action, values = {}, event = "render") {
+    if (action === "bid") pendingBidAmount = values.amount;
     try {
       const requestedAt = Date.now();
       const response = await postLanceAction({ action, ...values });
@@ -2864,6 +2925,8 @@ const Server = (() => {
     } catch (error) {
       reportError(error);
       return "invalid";
+    } finally {
+      if (action === "bid") pendingBidAmount = null;
     }
   }
 
@@ -2907,6 +2970,17 @@ const Server = (() => {
       }
     }
   };
+  const requestRealtimeSnapshot = () => {
+    if (socket?.readyState === WebSocket.OPEN) {
+      try {
+        socket.send(JSON.stringify({ type: "request_snapshot", force: true }));
+        return;
+      } catch {
+        // Fall through to a direct API refresh if the socket cannot send.
+      }
+    }
+    void refreshFromRealtime();
+  };
   const scheduleReconnect = () => {
     if (reconnectTimer) return;
     const delay = reconnectDelay;
@@ -2933,12 +3007,25 @@ const Server = (() => {
       return;
     }
     socket = connection;
+    const connectionTimeout = setTimeout(() => {
+      if (connection.readyState === WebSocket.OPEN) return;
+      if (socket === connection) socket = null;
+      startPolling();
+      try {
+        connection.close();
+      } finally {
+        scheduleReconnect();
+      }
+    }, 10_000);
 
     connection.addEventListener("open", () => {
       if (socket !== connection) return;
+      clearTimeout(connectionTimeout);
+      const reconnected = hasConnectedOnce;
+      hasConnectedOnce = true;
       reconnectDelay = 1_000;
       stopPolling();
-      void refreshFromRealtime();
+      if (reconnected) void refreshFromRealtime();
     });
     connection.addEventListener("message", event => {
       let message;
@@ -2952,15 +3039,38 @@ const Server = (() => {
         return;
       }
       if (
+        message.type === "state_snapshot" &&
+        Number.isInteger(message.revision) &&
+        message.revision >= latestRevision
+      ) {
+        latestRevision = message.revision;
+        if (!applyPublicSnapshot(message.state)) {
+          void refreshFromRealtime();
+        }
+        return;
+      }
+      if (
         message.type === "state_changed" &&
         Number.isInteger(message.revision) &&
         message.revision > latestRevision
+      ) {
+        latestRevision = message.revision;
+        if (!applyPublicSnapshot(message.state)) {
+          void refreshFromRealtime();
+        }
+        return;
+      }
+      if (
+        message.type === "snapshot_unavailable" &&
+        Number.isInteger(message.revision) &&
+        message.revision >= latestRevision
       ) {
         latestRevision = message.revision;
         void refreshFromRealtime();
       }
     });
     connection.addEventListener("close", () => {
+      clearTimeout(connectionTimeout);
       if (socket === connection) socket = null;
       startPolling();
       scheduleReconnect();
@@ -2985,14 +3095,14 @@ const Server = (() => {
       }
       if (A.phase === "live" && A.left !== previousLeft) {
         emit("tick");
-        if (A.left === 0) void refreshFromRealtime();
+        if (A.left === 0) requestRealtimeSnapshot();
       }
       else if (
         (A.phase === "soon" || A.phase === "ended") &&
         A.soon !== previousSoon
       ) {
         emit("soon");
-        if (A.soon === 0) void refreshFromRealtime();
+        if (A.soon === 0) requestRealtimeSnapshot();
       }
       if (
         W.pay?.state === "pending" &&
@@ -3008,7 +3118,7 @@ const Server = (() => {
       }
     }, 250);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) void refreshFromRealtime();
+      if (!document.hidden) requestRealtimeSnapshot();
     });
     connectWebSocket();
   };

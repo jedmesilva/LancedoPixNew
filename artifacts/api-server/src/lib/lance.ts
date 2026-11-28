@@ -1191,9 +1191,9 @@ export async function applyLanceAction(
   action: LanceActionInput,
 ) {
   const result = await applyAction(user, action);
-  const state = await getState(user);
   if (result === "ok") {
     notifyLanceStateChanged();
   }
+  const state = await getState(user);
   return { result, state };
 }
