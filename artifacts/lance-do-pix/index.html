@@ -2892,6 +2892,7 @@ const Server = (() => {
   let socket = null;
   let reconnectDelay = 1_000;
   let serverClockOffset = 0;
+  let latestServerTime = 0;
   let localClockTimer = null;
   let refreshInFlight = false;
   let refreshQueued = false;
@@ -2937,7 +2938,11 @@ const Server = (() => {
   };
   const apply = (value, requestedAt = Date.now(), receivedAt = Date.now()) => {
     state = value;
-    if (Number.isFinite(value.serverTime)) {
+    if (
+      Number.isFinite(value.serverTime) &&
+      value.serverTime > latestServerTime
+    ) {
+      latestServerTime = value.serverTime;
       serverClockOffset =
         value.serverTime - (requestedAt + receivedAt) / 2;
     }

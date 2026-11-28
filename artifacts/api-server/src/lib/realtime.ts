@@ -13,6 +13,25 @@ export type PublicLanceSnapshot = Pick<
 
 type PublicSnapshotLoader = () => Promise<PublicLanceSnapshot>;
 
+export function refreshPublicSnapshotTiming(
+  snapshot: PublicLanceSnapshot,
+  now = Date.now(),
+): PublicLanceSnapshot {
+  const targetAt = snapshot.auction.targetAt;
+  if (targetAt === null || !Number.isFinite(targetAt)) {
+    return { ...snapshot, serverTime: now };
+  }
+
+  const remaining = Math.max(0, Math.ceil((targetAt - now) / 1_000));
+  const auction = { ...snapshot.auction };
+  if (auction.phase === "live") auction.left = remaining;
+  else if (auction.phase === "soon" || auction.phase === "ended") {
+    auction.soon = remaining;
+  }
+
+  return { ...snapshot, serverTime: now, auction };
+}
+
 let realtimeServer: WebSocketServer | null = null;
 let revision = 0;
 let loadPublicSnapshot: PublicSnapshotLoader | null = null;
@@ -96,7 +115,7 @@ function sendInitialSnapshot(client: WebSocket, force = false): void {
     sendMessage(client, {
       type: "state_snapshot",
       revision,
-      state: latestSnapshot,
+      state: refreshPublicSnapshotTiming(latestSnapshot),
     });
     return;
   }
