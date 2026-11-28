@@ -42,7 +42,7 @@ Aplicação web de disputas por prêmios com usuários, lances, saldos e ativida
 ## Product
 
 Usuários criam contas, consultam disputas compartilhadas, participam com lances debitados da carteira e podem solicitar resgate de prêmios. Recargas usam uma simulação claramente identificada até a integração Pix. Não usar saldos iniciais, lances, usuários ou disputas artificiais.
-- Em “Meus leilões”, mostrar quando cada disputa encerrou em vez do horário do último lance; resultados perdidos usam o status “Lance superado”.
+- Em “Meus leilões”, a linha secundária mostra apenas quando cada disputa encerrou (por exemplo, “Há 10 min” ou “Ontem às 12:50”), sem número da disputa nem quantidade de lances; resultados perdidos usam o status “Lance superado”.
 
 ## User preferences
 

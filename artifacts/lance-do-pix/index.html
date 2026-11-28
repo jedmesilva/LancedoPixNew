@@ -3772,7 +3772,7 @@ function userAuctions(){
 function auctionHTML(auction){
   const [c,l]=ST[auction.status],won=auction.status==='won',b=auction.winningBid;
   return '<div class="bi'+(won&&!b.redeemed?' on':'')+'" role="listitem">'
-    +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">Leilão '+auction.round+' · '+plural(auction.bidCount,'lance','lances')+' · '+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
+    +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">'+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
     +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
     +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
     +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Solicitação registrada</b><span>Status: aguardando processamento manual</span><small>A transferência Pix ainda não é automática.</small></div>':'')
