@@ -473,7 +473,8 @@ function inferPixKeyType(key: string) {
 }
 
 async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
-  await runDisputeEngine();
+  // The engine advances on its own one-second loop; snapshots must not wait
+  // behind a tick that is doing unrelated automation or settlement work.
   const now = Date.now();
 
   const [activeDispute] = await db
@@ -489,11 +490,13 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
         .from(disputesTable)
         .orderBy(desc(disputesTable.number))
         .limit(1);
-  const activeTiers = await db
-    .select()
-    .from(prizeTiersTable)
-    .where(eq(prizeTiersTable.active, true))
-    .orderBy(asc(prizeTiersTable.sortOrder), asc(prizeTiersTable.id));
+  const activeTiers = latest
+    ? []
+    : await db
+        .select()
+        .from(prizeTiersTable)
+        .where(eq(prizeTiersTable.active, true))
+        .orderBy(asc(prizeTiersTable.sortOrder), asc(prizeTiersTable.id));
   const [previousDispute] =
     latest?.status === "scheduled"
       ? await db
@@ -626,66 +629,87 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
         : START;
   const noActiveDispute = phase === "blocked";
   const valueCents = leader?.valueCents ?? currentDispute.startingValueCents;
-  let balanceCents = 0n;
+  const [walletRows, topupRows, ownRows, payoutForLeader, bonusRows] =
+    await Promise.all([
+      user
+        ? db
+            .select()
+            .from(walletsTable)
+            .where(eq(walletsTable.userId, user.id))
+            .limit(1)
+        : Promise.resolve([]),
+      user
+        ? db
+            .select()
+            .from(creditTopupsTable)
+            .where(eq(creditTopupsTable.userId, user.id))
+            .orderBy(desc(creditTopupsTable.createdAt))
+            .limit(1)
+        : Promise.resolve([]),
+      user
+        ? db
+            .select({
+              id: bidsTable.id,
+              disputeId: disputesTable.id,
+              round: disputesTable.number,
+              valueCents: bidsTable.valueCents,
+              createdAt: bidsTable.createdAt,
+              endedAt: disputesTable.endedAt,
+              prizeCents: disputesTable.prizeCents,
+              result: bidsTable.result,
+              leaderBidId: disputesTable.leaderBidId,
+              disputeStatus: disputesTable.status,
+            })
+            .from(bidsTable)
+            .innerJoin(disputesTable, eq(bidsTable.disputeId, disputesTable.id))
+            .where(eq(bidsTable.userId, user.id))
+            .orderBy(desc(bidsTable.createdAt))
+            .limit(50)
+        : Promise.resolve([]),
+      leader
+        ? db
+            .select({ id: payoutRequestsTable.id })
+            .from(payoutRequestsTable)
+            .where(
+              and(
+                eq(payoutRequestsTable.bidId, leader.id),
+                sql`${payoutRequestsTable.status} <> 'rejected'`,
+              ),
+            )
+            .limit(1)
+        : Promise.resolve([]),
+      db
+        .select({ amountCents: bonusesTable.amountCents })
+        .from(bonusesTable)
+        .where(eq(bonusesTable.disputeId, currentDispute.id)),
+    ]);
+  const [wallet] = walletRows;
+  let topup = topupRows[0];
+  const balanceCents = wallet?.balanceCents ?? 0n;
   let payment: LanceStateOutput["wallet"]["pay"] = null;
-  if (user) {
-    const [wallet] = await db
-      .select()
-      .from(walletsTable)
-      .where(eq(walletsTable.userId, user.id))
-      .limit(1);
-    balanceCents = wallet?.balanceCents ?? 0n;
-
-    const [topup] = await db
-      .select()
-      .from(creditTopupsTable)
-      .where(eq(creditTopupsTable.userId, user.id))
-      .orderBy(desc(creditTopupsTable.createdAt))
-      .limit(1);
-    if (topup?.status === "pending" && topup.expiresAt.getTime() <= now) {
-      await db
-        .update(creditTopupsTable)
-        .set({ status: "expired", updatedAt: new Date(now) })
-        .where(eq(creditTopupsTable.id, topup.id));
-      topup.status = "expired";
-    }
-    if (topup) {
-      payment = {
-        id: topup.id,
-        amt: centsToMoney(topup.amountCents),
-        state: topup.status as PaymentState,
-        left:
-          topup.status === "pending"
-            ? millisecondsLeft(topup.expiresAt, now)
-            : 0,
-        expiresAt: topup.expiresAt.getTime(),
-        credited: topup.status === "paid",
-        seed: 0,
-        code: "SIMULADO",
-      };
-    }
+  if (topup?.status === "pending" && topup.expiresAt.getTime() <= now) {
+    await db
+      .update(creditTopupsTable)
+      .set({ status: "expired", updatedAt: new Date(now) })
+      .where(eq(creditTopupsTable.id, topup.id));
+    topup.status = "expired";
+  }
+  if (topup) {
+    payment = {
+      id: topup.id,
+      amt: centsToMoney(topup.amountCents),
+      state: topup.status as PaymentState,
+      left:
+        topup.status === "pending"
+          ? millisecondsLeft(topup.expiresAt, now)
+          : 0,
+      expiresAt: topup.expiresAt.getTime(),
+      credited: topup.status === "paid",
+      seed: 0,
+      code: "SIMULADO",
+    };
   }
 
-  const ownRows = user
-    ? await db
-        .select({
-          id: bidsTable.id,
-          disputeId: disputesTable.id,
-          round: disputesTable.number,
-          valueCents: bidsTable.valueCents,
-          createdAt: bidsTable.createdAt,
-          endedAt: disputesTable.endedAt,
-          prizeCents: disputesTable.prizeCents,
-          result: bidsTable.result,
-          leaderBidId: disputesTable.leaderBidId,
-          disputeStatus: disputesTable.status,
-        })
-        .from(bidsTable)
-        .innerJoin(disputesTable, eq(bidsTable.disputeId, disputesTable.id))
-        .where(eq(bidsTable.userId, user.id))
-        .orderBy(desc(bidsTable.createdAt))
-        .limit(50)
-    : [];
   const ownBidIds = ownRows.map((bid) => bid.id);
   const payoutBidIds = ownBidIds.length
     ? await db
@@ -724,22 +748,6 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     (bid) => bid.status === "won" && !bid.redeemed,
   ).length;
 
-  const payoutForLeader = leader
-    ? await db
-        .select({ id: payoutRequestsTable.id })
-        .from(payoutRequestsTable)
-        .where(
-          and(
-            eq(payoutRequestsTable.bidId, leader.id),
-            sql`${payoutRequestsTable.status} <> 'rejected'`,
-          ),
-        )
-        .limit(1)
-    : [];
-  const bonusRows = await db
-    .select({ amountCents: bonusesTable.amountCents })
-    .from(bonusesTable)
-    .where(eq(bonusesTable.disputeId, currentDispute.id));
   const bonusCents = bonusRows.reduce((sum, row) => sum + row.amountCents, 0n);
 
   return GetLanceStateResponse.parse({
