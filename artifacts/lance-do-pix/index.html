@@ -3226,7 +3226,8 @@ try {
 /* ═══ 1. CONFIG, UTILITÁRIOS E ESTADO DE TELA ═══
    $, fmt, brl, mmss, plural, dur, textos dos estados (S) e rascunho do lance (myBid). */
 const $=id=>document.getElementById(id);
-const {TOTAL}=Server.cfg,r2=Server.r2,A=Server.auction,W=Server.wallet,U=Server.user;
+const r2=Server.r2,A=Server.auction,W=Server.wallet,U=Server.user;
+const totalDuration=()=>Math.max(0,Number(Server.cfg.TOTAL)||0);
 const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const brl=n=>'R$\u00a0'+fmt(n);
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -3248,7 +3249,7 @@ const auctionEndedLabel=(endedAt,current)=>{
   if(days===1)return 'Ontem às '+time;
   return d.getDate()+' '+MES[d.getMonth()]+'. às '+time;
 };
-const S=[{id:'live',l:'ao vivo',c:'Ao vivo',s:()=>'Disputa rolando. Dê o maior lance e mantenha a posição por '+dur(TOTAL)+' para vencer.'},
+const S=[{id:'live',l:'ao vivo',c:'Ao vivo',s:()=>'Disputa rolando. Dê o maior lance e mantenha a posição por '+dur(totalDuration())+' para vencer.'},
 {id:'paused',l:'pausada',c:'Pausada',s:()=>'O tempo está parado. A disputa continua de onde parou assim que for retomada.'},
 {id:'ended',l:'encerrada',c:'Encerrada',s:n=>'Há um vencedor. '+n+' venceu a disputa e ganhou o prêmio.'},
 {id:'soon',l:'começa em breve',c:'Em breve',s:()=>''}];
@@ -3434,7 +3435,8 @@ function paintSoon(){
     $('nxt').style.setProperty('--rp',100);
     return;
   }
-  const progress=TOTAL>0?(1-A.soon/TOTAL)*100:0;
+  const total=totalDuration();
+  const progress=total>0?(1-A.soon/total)*100:0;
   $('nxt').style.setProperty('--rp',Math.max(0,Math.min(100,progress)));
 }
 function agoLabel(seconds){
@@ -3539,7 +3541,9 @@ function paintBid(){
   timerStatus.setAttribute('aria-atomic','true');
   $('lvc').hidden=!live&&!paused;
   $('lvc').dataset.status=confirming?'confirming':'countdown';
-  $('lvc').style.setProperty('--rp',Math.max(0,Math.min(100,A.left/TOTAL*100)));
+  const total=totalDuration();
+  const timerProgress=total>0?A.left/total*100:0;
+  $('lvc').style.setProperty('--rp',Math.max(0,Math.min(100,timerProgress)));
   $('lvc').toggleAttribute('data-urg',urg);
   $('lvc').toggleAttribute('data-urg-mine',urg&&mine);
   const note=$('lvr');
@@ -3666,7 +3670,7 @@ function paintWin(allowNewVictory=false){
   }
 }
 /* Modal "Como funciona": preenche cada <data> com os valores atuais da disputa (Server.cfg). */
-function paintHow(){const step=Server.bidStep(),v={step:step>0?brl(step):'—',dur:dur(TOTAL)};document.querySelectorAll('[data-how]').forEach(e=>{e.textContent=v[e.dataset.how]||''})}
+function paintHow(){const step=Server.bidStep(),v={step:step>0?brl(step):'—',dur:dur(totalDuration())};document.querySelectorAll('[data-how]').forEach(e=>{e.textContent=v[e.dataset.how]||''})}
 /* ═══ 3. AÇÕES · lance ═══
    hit é só animação; bump mexe no rascunho; o lance de verdade é Server.placeBid (devolve 'funds' sem saldo; aí o clique abre o modal de créditos). */
 function hit(){const b=$('bid');b.removeAttribute('data-hit');void b.offsetWidth;b.dataset.hit=A.leader===0?'me':'other'}
