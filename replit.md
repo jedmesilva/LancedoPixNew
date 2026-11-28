@@ -8,7 +8,7 @@ Aplicação web de disputas por prêmios com usuários, lances, saldos e ativida
 - Start the `artifacts/lance-do-pix: web` workflow to run the client at `/`.
 - Start the `artifacts/api-server: API Server` workflow to run the API at `/api`.
 - The API requires `DATABASE_URL` and `SESSION_SECRET` in Replit Secrets.
-- Admin access uses the raw operator key stored as `ADMIN_ACCESS_KEY`. The existing `ADMIN_ACCESS_KEY_HASH` variable is also accepted for compatibility; despite its name, its value is the raw key.
+- Admin access uses `ADMIN_ACCESS_KEY_HASH` in Replit Secrets: a 64-character SHA-256 hex digest of the random private key. Never store the raw key in the app or share it in chat.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -26,13 +26,17 @@ Aplicação web de disputas por prêmios com usuários, lances, saldos e ativida
 ## Where things live
 
 - `artifacts/lance-do-pix/index.html` — interface web
+- `artifacts/lance-admin` — painel administrativo isolado do client consumidor
 - `artifacts/api-server/src` — autenticação, estado compartilhado e regras das disputas
+- `artifacts/api-server/src/routes/admin` — endpoints administrativos em `/api/admin`
 - `lib/db/src/schema` — esquema PostgreSQL
 - `lib/api-spec/openapi.yaml` — contrato da API
 
 ## Architecture decisions
 
 - Usuários e atividade compartilhada são persistidos no PostgreSQL; a interface não inventa lances ou saldos.
+- O client consumidor e o painel administrativo permanecem separados; endpoints de administração ficam no namespace `/api/admin`.
+- O bot oficial, quando habilitado, deve aparecer identificado no site e só pode usar caixa realmente recebida dentro dos limites operacionais configurados.
 - Recargas exibem uma confirmação explicitamente simulada até a integração Pix.
 
 ## Product
