@@ -689,6 +689,11 @@ header .cta {
   color: var(--mu);
 }
 
+.rc.lv .tg[data-p="confirming"] {
+  background: color-mix(in srgb,var(--mu) 14%,transparent);
+  color: var(--tx);
+}
+
 .rc.lv .pz {
   margin-top: 20px;
   font-size: 72px;
@@ -791,7 +796,7 @@ header .cta {
 
 .rc.lv .wn-tm[data-status="confirming"] .rf,
 #nxt[data-status="starting"] .rf {
-  stroke: var(--gr);
+  stroke: var(--tx);
   stroke-dasharray: 26 74;
   transition: none;
 }
@@ -3135,6 +3140,7 @@ let myBid=0,seen=-1,activeVictoryBidId=null,bidSubmitting=false;
 const shownVictoryBidIds=new Set();
 let victoryOwner=null;
 let lastRenderedPhase=null;
+let confirmationWaitTimer=null,confirmationWaitKey=null,confirmationWaitSlow=false;
 const reducedMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const visibilityTransitions=new WeakMap();
 const phaseTransitions={generation:0,timers:new Set(),resultInIntermission:false,resultSettled:false,resultHasWinner:true};
@@ -3363,25 +3369,51 @@ function paintHistorySection({animateLatest=false,animateVisibility=true}={}){
   transitionVisibility($('rec'),visible,{animate:animateVisibility,duration:260});
   paintHist(animateLatest);
 }
+function updateConfirmationWait(confirming){
+  if(!confirming){
+    if(confirmationWaitTimer)clearTimeout(confirmationWaitTimer);
+    confirmationWaitTimer=null;
+    confirmationWaitKey=null;
+    confirmationWaitSlow=false;
+    return false;
+  }
+  const key=String(A.round)+':'+String(A.targetAt);
+  if(confirmationWaitKey!==key){
+    if(confirmationWaitTimer)clearTimeout(confirmationWaitTimer);
+    confirmationWaitKey=key;
+    confirmationWaitSlow=false;
+    confirmationWaitTimer=setTimeout(()=>{
+      confirmationWaitTimer=null;
+      if(A.phase==='live'&&A.left<=0&&String(A.round)+':'+String(A.targetAt)===key){
+        confirmationWaitSlow=true;
+        paintBid();
+      }
+    },5000);
+  }
+  return confirmationWaitSlow;
+}
 function paintBid(){
-  const H=A.H,id=A.phase,live=id==='live',paused=id==='paused',none=id==='none',mine=A.leader===0,noLeader=A.leader<0,n=noLeader?'':(Server.cfg.N[A.leader]??'Participante'),urg=live&&A.left<=10;
+  const H=A.H,id=A.phase,live=id==='live',paused=id==='paused',none=id==='none',mine=A.leader===0,noLeader=A.leader<0,n=noLeader?'':(Server.cfg.N[A.leader]??'Participante'),confirming=live&&A.left<=0,urg=live&&A.left>0&&A.left<=10;
   const openingBid=noLeader&&(live||paused);
-  const timerLabel=none?'Nenhuma disputa ativa':paused?'Cronômetro pausado':live&&noLeader?'Tempo para o primeiro lance':'Tempo até a vitória';
-  $('lvs').textContent=none?'Sem disputa ativa':paused?'Disputa pausada':'Disputa ao vivo';
-  $('lvg').dataset.p=none?'none':paused?'paused':'live';
+  const confirmationSlow=updateConfirmationWait(confirming);
+  const timerLabel=confirming?(confirmationSlow?'Aguardando atualização do servidor':'Confirmando resultado'):none?'Nenhuma disputa ativa':paused?'Cronômetro pausado':live&&noLeader?'Tempo para o primeiro lance':'Tempo até a vitória';
+  $('lvs').textContent=none?'Sem disputa ativa':paused?'Disputa pausada':confirming?'Finalizando disputa':'Disputa ao vivo';
+  $('lvg').dataset.p=none?'none':paused?'paused':confirming?'confirming':'live';
   $('bl').textContent=none?'Status':openingBid?'Lance atual':noLeader?'Primeiro lance':'Lance atual';
   $('bv').textContent=brl(openingBid?Server.minBid():A.value);
   $('whoText').textContent=none?'Nenhuma disputa ativa no momento.':noLeader?'Abertura':n;
-  const confirming=live&&A.left<=0;
   $('clk').hidden=confirming;
   $('clk').textContent=confirming?'':none?'—':formatRemainingBidTime(A.left);
-  $('clk').setAttribute('aria-label',confirming?'Tempo encerrado. Confirmando resultado.':none?'Nenhuma disputa ativa':timerLabel+': '+describeRemainingBidTime(A.left));
+  $('clk').setAttribute('aria-label',confirming?(confirmationSlow?'Aguardando atualização do servidor.':'Tempo encerrado. Confirmando resultado.'):none?'Nenhuma disputa ativa':timerLabel+': '+describeRemainingBidTime(A.left));
   const timerStatus=$('lvu');
-  timerStatus.textContent=confirming?'Confirmando resultado…':timerLabel;
+  timerStatus.textContent=confirming
+    ?confirmationSlow?'A confirmação está demorando. Aguardando atualização do servidor…':'Confirmando resultado…'
+    :timerLabel;
   timerStatus.classList.add('timer-status');
   timerStatus.classList.toggle('sr',!confirming);
   timerStatus.setAttribute('role','status');
   timerStatus.setAttribute('aria-live','polite');
+  timerStatus.setAttribute('aria-atomic','true');
   $('lvc').hidden=!live&&!paused;
   $('lvc').dataset.status=confirming?'confirming':'countdown';
   $('lvc').style.setProperty('--rp',Math.max(0,Math.min(100,A.left/TOTAL*100)));
