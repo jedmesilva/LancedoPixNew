@@ -2178,7 +2178,6 @@ html:has(dialog[open]) {
   font-size: 14px;
 }
 .redeem-status b { color: var(--tx); }
-.redeem-status small { color: var(--mu); line-height: 1.4; }
 #rdm .tf + .tf { margin-top: 14px; }
 #rdm .redemption-note {
   margin: 16px 0 0;
@@ -3896,7 +3895,7 @@ function paintSheet(){
   const cn=$('cn');cn.hidden=!low;
   if(low)cn.textContent='Saldo insuficiente: você tem '+brl(W.bal)+' e este lance consome '+brl(cost)+'.';
   document.querySelectorAll('.sq,[data-add]').forEach(x=>{x.disabled=!live});
-  $('vok').textContent=paid?'Solicitação registrada':'Solicitar resgate';$('vok').disabled=paid;
+  $('vok').textContent=paid?'Resgate solicitado':'Solicitar resgate';$('vok').disabled=paid;
   $('app').style.paddingBottom=($('sheet').offsetHeight+24)+'px';
 }
 function render(animateTransitions=true){
@@ -3963,7 +3962,7 @@ function paintWin(allowNewVictory=false){
   $('vb').hidden=bid.bonus<=0;
   $('vb').textContent=bid.bonus>0?'+ '+brl(bid.bonus)+' de bônus':'';
   $('vl').textContent='Lance vencedor '+brl(bid.value);
-  $('vok').textContent=bid.redeemed?'Solicitação registrada':'Solicitar resgate';
+  $('vok').textContent=bid.redeemed?'Resgate solicitado':'Solicitar resgate';
   $('vok').disabled=bid.redeemed;
   if(allowNewVictory&&(!phaseTransitions.resultInIntermission||phaseTransitions.resultHasWinner)&&!vm.open&&!shownVictoryBidIds.has(bid.id)){
     shownVictoryBidIds.add(bid.id);
@@ -4191,7 +4190,7 @@ function auctionHTML(auction){
     +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">'+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
     +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
     +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
-    +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Solicitação registrada</b><span>Status: aguardando processamento manual</span><small>A transferência Pix ainda não é automática.</small></div>':'')
+    +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Resgate solicitado</b><span>Status: Resgate em análise</span></div>':'')
     +(won&&!b.redeemed?'<button class="cta" type="button" data-redeem="'+b.id+'">Resgatar prêmio</button>':'')
     +'</div>';
 }
