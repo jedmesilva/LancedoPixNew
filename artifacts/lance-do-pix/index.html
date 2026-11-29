@@ -54,6 +54,10 @@ CATÁLOGO (componente: classes > quem desenha)
   --bn: #E7F7A8;   /* fundo de bônus, badge e vitória */
   --al: #C2381A;   /* alerta e urgência */
   --dx: #4A5042;   /* texto desabilitado */
+  --status-warning-fg: #6B4308;
+  --status-warning-icon: #E39A1B;
+  --status-info-fg: #0C3D73;
+  --status-info-icon: #2F80D9;
   --sd: rgba(15,18,8,.06);   /* sombra */
   color-scheme: light;
 
@@ -108,6 +112,10 @@ CATÁLOGO (componente: classes > quem desenha)
     --bn: #232C0E;
     --al: #FF7A59;
     --dx: #A3AAB7;
+    --status-warning-fg: #FFE0A6;
+    --status-warning-icon: #FFBF4A;
+    --status-info-fg: #A9D1FF;
+    --status-info-icon: #78B8FF;
     --sd: rgba(0,0,0,.4);
     color-scheme: dark;
   }
@@ -124,6 +132,10 @@ CATÁLOGO (componente: classes > quem desenha)
   --bn: #232C0E;
   --al: #FF7A59;
   --dx: #A3AAB7;
+  --status-warning-fg: #FFE0A6;
+  --status-warning-icon: #FFBF4A;
+  --status-info-fg: #A9D1FF;
+  --status-info-icon: #78B8FF;
   --sd: rgba(0,0,0,.4);
   color-scheme: dark;
 }
@@ -777,28 +789,28 @@ header .cta {
 }
 
 .auction-status[data-tone="neutral"] {
-  background: #f1f1ee;
-  color: #4a4a46;
+  background: color-mix(in srgb,var(--ln) 35%,var(--sf));
+  color: var(--mu);
 }
 
 .auction-status[data-tone="positive"] {
-  background: #eef9c9;
-  color: #33440a;
+  background: color-mix(in srgb,var(--bn) 55%,var(--sf));
+  color: var(--gt);
 }
 
 .auction-status[data-tone="warning"] {
-  background: #fdf0d5;
-  color: #6b4308;
+  background: color-mix(in srgb,var(--status-warning-icon) 14%,var(--sf));
+  color: var(--status-warning-fg);
 }
 
 .auction-status[data-tone="danger"] {
-  background: #fde8e6;
-  color: #7a1f1a;
+  background: color-mix(in srgb,var(--al) 12%,var(--sf));
+  color: var(--al);
 }
 
 .auction-status[data-tone="info"] {
-  background: #e6f0fb;
-  color: #0c3d73;
+  background: color-mix(in srgb,var(--status-info-icon) 14%,var(--sf));
+  color: var(--status-info-fg);
 }
 
 .auction-status__icon {
@@ -808,23 +820,23 @@ header .cta {
 }
 
 .auction-status[data-tone="neutral"] .auction-status__icon {
-  color: #8a8a84;
+  color: var(--mu);
 }
 
 .auction-status[data-tone="positive"] .auction-status__icon {
-  color: #5f8a00;
+  color: var(--gr);
 }
 
 .auction-status[data-tone="warning"] .auction-status__icon {
-  color: #e39a1b;
+  color: var(--status-warning-icon);
 }
 
 .auction-status[data-tone="danger"] .auction-status__icon {
-  color: #e5483d;
+  color: var(--al);
 }
 
 .auction-status[data-tone="info"] .auction-status__icon {
-  color: #2f80d9;
+  color: var(--status-info-icon);
 }
 
 .auction-status__text {

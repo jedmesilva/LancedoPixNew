@@ -23,3 +23,4 @@
 - [Automation cap semantics](automation-cap-semantics.md) — Zero disables an individual cap; the selected wallet balance remains the hard spend ceiling.
 - [Admin redesign source of truth](admin-prototype-source-of-truth.md) — The approved Mockup A sets the admin layout; preserve real API-backed data and actions.
 - [Static auction status icons](static-auction-status-icons.md) — Keep auction message icons still; urgency can come from color and copy, not blinking.
+- [Auction status themes](auction-status-theme-colors.md) — Keep auction message backgrounds, text, and icons legible in light and dark themes.
