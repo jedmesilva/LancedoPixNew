@@ -827,17 +827,8 @@ header .cta {
   color: #2f80d9;
 }
 
-.auction-status__icon--urgent {
-  animation: auction-status-pulse 1s ease-in-out infinite;
-}
-
 .auction-status__text {
   min-width: 0;
-}
-
-@keyframes auction-status-pulse {
-  0%, 100% { opacity: 1 }
-  50% { opacity: .35 }
 }
 
 .rc.lv .wn-tm {
@@ -2326,7 +2317,6 @@ html:has(dialog[open]) {
   .bd::before,
   .wn-tm[data-status="confirming"] .ring svg,
   #nxt[data-status="starting"] .ring svg,
-  .auction-status__icon--urgent,
   .rot,
   .cta[data-loading]::before,
   .loading-block {
@@ -3774,12 +3764,12 @@ function updateConfirmationWait(confirming){
 }
 const AUCTION_STATUS_MESSAGES={
   empty_open:()=>({text:'Dê o primeiro lance para entrar na disputa e levar o prêmio!',icon:'gavel',tone:'neutral'}),
-  empty_ending:()=>({text:'Última chance! Dê um lance agora e o prêmio pode ser seu.',icon:'triangle-alert',tone:'danger',urgent:true}),
+  empty_ending:()=>({text:'Última chance! Dê um lance agora e o prêmio pode ser seu.',icon:'triangle-alert',tone:'danger'}),
   outbid:({leaderName,nextBid})=>({text:leaderName+' cobriu seu lance! Dê um lance de '+brl(nextBid)+' para retomar a posição.',icon:'undo-2',tone:'warning'}),
   watching:({leaderName,bidStep})=>({text:leaderName+' deu o maior lance. Supere o lance atual por '+brl(bidStep)+' e entre na disputa.',icon:'eye',tone:'neutral'}),
   leading:()=>({text:'Você está ganhando! Se ninguém cobrir, o prêmio é seu.',icon:'crown',tone:'positive'}),
-  leading_ending:()=>({text:'Quase lá! Segure a posição até o tempo zerar.',icon:'clock',tone:'positive',urgent:true}),
-  losing_ending:({bidStep})=>({text:'Você está de fora! Cubra o lance atual por '+brl(bidStep)+' agora para levar o prêmio.',icon:'triangle-alert',tone:'danger',urgent:true}),
+  leading_ending:()=>({text:'Quase lá! Segure a posição até o tempo zerar.',icon:'clock',tone:'positive'}),
+  losing_ending:({bidStep})=>({text:'Você está de fora! Cubra o lance atual por '+brl(bidStep)+' agora para levar o prêmio.',icon:'triangle-alert',tone:'danger'}),
   reset:({leaderName})=>({text:leaderName+' deu um novo lance!',icon:'refresh-cw',tone:'info'}),
   ended_won:({prize})=>({text:'Você venceu! '+brl(prize)+' é seu.',icon:'trophy',tone:'positive'}),
   ended_lost:()=>({text:'Não foi dessa vez. Bora pra próxima?',icon:'flag',tone:'neutral'}),
@@ -3834,7 +3824,7 @@ function paintAuctionStatus(element,status){
   const icon=lucideElement(
     status.icon,
     18,
-    'auction-status__icon'+(status.urgent?' auction-status__icon--urgent':''),
+    'auction-status__icon',
   );
   const text=document.createElement('span');
   text.className='auction-status__text';
