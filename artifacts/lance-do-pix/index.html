@@ -3773,17 +3773,17 @@ function updateConfirmationWait(confirming){
   return confirmationWaitSlow;
 }
 const AUCTION_STATUS_MESSAGES={
-  empty_open:()=>({text:'Dê o primeiro lance e saia na frente',icon:'gavel',tone:'neutral'}),
-  empty_ending:()=>({text:'Encerrando sem lances! Dê o seu agora',icon:'triangle-alert',tone:'danger',urgent:true}),
-  outbid:({nextBid})=>({text:'Alguém cobriu seu lance. Cubra com '+brl(nextBid),icon:'undo-2',tone:'warning'}),
-  watching:({nextBid})=>({text:'Já há lances. Cubra com '+brl(nextBid)+' para entrar',icon:'eye',tone:'neutral'}),
-  leading:()=>({text:'Você está na frente! Aguarde o fim',icon:'crown',tone:'positive'}),
-  leading_ending:()=>({text:'Você vence se ninguém cobrir!',icon:'clock',tone:'positive',urgent:true}),
-  losing_ending:({nextBid})=>({text:'Você está perdendo! Cubra com '+brl(nextBid)+' antes que acabe',icon:'triangle-alert',tone:'danger',urgent:true}),
-  reset:()=>({text:'Novo lance! O tempo foi reiniciado',icon:'refresh-cw',tone:'info'}),
-  ended_won:({prize})=>({text:'Parabéns, você levou '+brl(prize)+'!',icon:'trophy',tone:'positive'}),
-  ended_lost:()=>({text:'Disputa encerrada. Vence o próximo?',icon:'flag',tone:'neutral'}),
-  ended_no_bids:()=>({text:'Encerrada sem lances',icon:'flag',tone:'neutral'}),
+  empty_open:()=>({text:'Dê o primeiro lance na disputa!',icon:'gavel',tone:'neutral'}),
+  empty_ending:()=>({text:'Última chance! Dê um lance agora e o prêmio pode ser seu.',icon:'triangle-alert',tone:'danger',urgent:true}),
+  outbid:({leaderName,nextBid})=>({text:leaderName+' cobriu seu lance! Dê um lance de '+brl(nextBid)+' para retomar a posição.',icon:'undo-2',tone:'warning'}),
+  watching:({leaderName,bidStep})=>({text:leaderName+' deu o maior lance. Supere o lance atual por '+brl(bidStep)+' e entre na disputa.',icon:'eye',tone:'neutral'}),
+  leading:()=>({text:'Você está ganhando! Se ninguém cobrir, o prêmio é seu.',icon:'crown',tone:'positive'}),
+  leading_ending:()=>({text:'Quase lá! Segure a posição até o tempo zerar.',icon:'clock',tone:'positive',urgent:true}),
+  losing_ending:({bidStep})=>({text:'Você está de fora! Cubra o lance atual por '+brl(bidStep)+' agora para levar o prêmio.',icon:'triangle-alert',tone:'danger',urgent:true}),
+  reset:({leaderName})=>({text:leaderName+' deu um novo lance!',icon:'refresh-cw',tone:'info'}),
+  ended_won:({prize})=>({text:'Você venceu! '+brl(prize)+' é seu.',icon:'trophy',tone:'positive'}),
+  ended_lost:()=>({text:'Não foi dessa vez. Bora pra próxima?',icon:'flag',tone:'neutral'}),
+  ended_no_bids:()=>({text:'Ninguém levou essa. Fique de olho na próxima disputa!',icon:'flag',tone:'neutral'}),
   inactive:()=>({text:'Não há disputa ativa no momento. Volte em breve.',icon:'flag',tone:'neutral'}),
 };
 function getAuctionStatusKey({status,secondsLeft,hasLeader,userHasBid,userIsLeader,justReset}){
@@ -3810,7 +3810,13 @@ function currentAuctionStatus(){
     justReset:Server.justReset,
   });
   const createMessage=key?AUCTION_STATUS_MESSAGES[key]:null;
-  return createMessage?{key,...createMessage({prize:A.prize??0,nextBid:Server.minBid()})}:null;
+  const leaderName=A.leader>=0?(Server.cfg.N[A.leader]??'Participante'):'Participante';
+  return createMessage?{key,...createMessage({
+    prize:A.prize??0,
+    nextBid:Server.minBid(),
+    bidStep:Server.bidStep(),
+    leaderName,
+  })}:null;
 }
 function paintAuctionStatus(element,status){
   if(!status){element.hidden=true;return}
