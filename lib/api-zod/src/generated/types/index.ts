@@ -11,6 +11,7 @@ export * from './auction';
 export * from './auctionPhase';
 export * from './authSession';
 export * from './bid';
+export * from './bidRedemptionStatus';
 export * from './bidRes';
 export * from './bidStatus';
 export * from './healthStatus';

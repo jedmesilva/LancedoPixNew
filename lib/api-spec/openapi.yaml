@@ -320,8 +320,11 @@ components:
         bonus: { type: number }
         res: { type: [string, "null"], enum: [won, lost, null] }
         redeemed: { type: boolean }
+        redemptionStatus:
+          type: [string, "null"]
+          enum: [requested, under_review, paid, rejected, null]
         status: { type: string, enum: [won, leading, outbid] }
-      required: [id, round, value, at, endedAt, prize, bonus, res, redeemed, status]
+      required: [id, round, value, at, endedAt, prize, bonus, res, redeemed, redemptionStatus, status]
     LanceState:
       type: object
       properties:

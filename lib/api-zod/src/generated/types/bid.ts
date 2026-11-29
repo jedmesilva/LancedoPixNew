@@ -5,6 +5,7 @@
  * API de contas, carteira e disputas do Lance do Pix
  * OpenAPI spec version: 1.0.0
  */
+import type { BidRedemptionStatus } from './bidRedemptionStatus';
 import type { BidRes } from './bidRes';
 import type { BidStatus } from './bidStatus';
 
@@ -23,5 +24,7 @@ export interface Bid {
   /** @nullable */
   res: BidRes;
   redeemed: boolean;
+  /** @nullable */
+  redemptionStatus: BidRedemptionStatus;
   status: BidStatus;
 }

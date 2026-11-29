@@ -712,13 +712,19 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
   }
 
   const ownBidIds = ownRows.map((bid) => bid.id);
-  const payoutBidIds = ownBidIds.length
+  const payoutRows = ownBidIds.length
     ? await db
-        .select({ bidId: payoutRequestsTable.bidId })
+        .select({
+          bidId: payoutRequestsTable.bidId,
+          status: payoutRequestsTable.status,
+        })
         .from(payoutRequestsTable)
         .where(inArray(payoutRequestsTable.bidId, ownBidIds))
     : [];
-  const redeemedIds = new Set(payoutBidIds.map((row) => row.bidId));
+  const redeemedIds = new Set(payoutRows.map((row) => row.bidId));
+  const redemptionStatusByBid = new Map(
+    payoutRows.map((row) => [row.bidId, row.status]),
+  );
   const bids = ownRows.map((bid) => {
     const isLeader =
       bid.disputeId === currentDispute.id && bid.leaderBidId === bid.id;
@@ -742,6 +748,7 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       bonus: 0,
       res: result,
       redeemed: redeemedIds.has(bid.id),
+      redemptionStatus: redemptionStatusByBid.get(bid.id) ?? null,
       status,
     } as const;
   });

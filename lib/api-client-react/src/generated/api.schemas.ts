@@ -155,6 +155,19 @@ export const BidRes = {
   lost: 'lost',
 } as const;
 
+/**
+ * @nullable
+ */
+export type BidRedemptionStatus = typeof BidRedemptionStatus[keyof typeof BidRedemptionStatus] | null;
+
+
+export const BidRedemptionStatus = {
+  requested: 'requested',
+  under_review: 'under_review',
+  paid: 'paid',
+  rejected: 'rejected',
+} as const;
+
 export type BidStatus = typeof BidStatus[keyof typeof BidStatus];
 
 
@@ -179,6 +192,8 @@ export interface Bid {
   /** @nullable */
   res: BidRes;
   redeemed: boolean;
+  /** @nullable */
+  redemptionStatus: BidRedemptionStatus;
   status: BidStatus;
 }
 

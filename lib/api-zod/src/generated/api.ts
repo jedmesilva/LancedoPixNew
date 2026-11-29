@@ -216,6 +216,7 @@ export const GetLanceStateResponse = zod.object({
   "bonus": zod.number(),
   "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
   "redeemed": zod.boolean(),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
   "redeemable": zod.number().int(),
@@ -310,6 +311,7 @@ export const PostLanceActionResponse = zod.object({
   "bonus": zod.number(),
   "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
   "redeemed": zod.boolean(),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
   "redeemable": zod.number().int(),

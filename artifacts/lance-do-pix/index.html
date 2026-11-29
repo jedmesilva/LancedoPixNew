@@ -2180,15 +2180,32 @@ html:has(dialog[open]) {
 
 .redeem-status {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   margin-top: 14px;
-  padding: 13px 14px;
+  padding: 12px 14px;
   border-radius: var(--r-xs);
-  background: var(--bn);
-  color: var(--gt);
+  background: color-mix(in srgb,var(--ln) 30%,var(--sf));
+  color: var(--mu);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.redeem-status b {
+  color: var(--mu);
   font-size: 14px;
 }
-.redeem-status b { color: var(--tx); }
+.redeem-status[data-status="under_review"] {
+  background: color-mix(in srgb,var(--status-info-icon) 10%,var(--sf));
+}
+.redeem-status[data-status="under_review"] b { color: var(--status-info-fg); }
+.redeem-status[data-status="paid"] {
+  background: color-mix(in srgb,var(--bn) 55%,var(--sf));
+}
+.redeem-status[data-status="paid"] b { color: var(--gt); }
+.redeem-status[data-status="rejected"] {
+  background: color-mix(in srgb,var(--al) 12%,var(--sf));
+}
+.redeem-status[data-status="rejected"] b { color: var(--al); }
+.redeem-status__detail { color: var(--mu); }
 #rdm .tf + .tf { margin-top: 14px; }
 #rdm .redemption-note {
   margin: 16px 0 0;
@@ -4203,13 +4220,40 @@ function userAuctions(){
     };
   });
 }
+const REDEMPTION_STATUS_COPY={
+  requested:{
+    label:'Solicitado',
+    detail:'Recebemos seu pedido. A transferência Pix depende de processamento manual.',
+  },
+  under_review:{
+    label:'Em análise',
+    detail:'Estamos conferindo os dados da sua solicitação.',
+  },
+  paid:{
+    label:'Pago',
+    detail:'A transferência do prêmio foi concluída.',
+  },
+  rejected:{
+    label:'Recusado',
+    detail:'A solicitação não foi aprovada. Consulte o suporte para orientação.',
+  },
+};
+function redemptionStatusHTML(bid){
+  const status=bid.redemptionStatus,copy=REDEMPTION_STATUS_COPY[status];
+  const displayedStatus=copy?status:'unknown';
+  const label=copy?.label??'Status indisponível';
+  const detail=copy?.detail??'Não foi possível carregar a etapa do resgate.';
+  return '<div class="redeem-status" role="status" data-status="'+displayedStatus+'" data-testid="status-redemption-'+bid.id+'">'
+    +'<b>'+label+'</b><span class="redeem-status__detail">'+detail+'</span>'
+    +'</div>';
+}
 function auctionHTML(auction){
   const [c,l]=ST[auction.status],won=auction.status==='won',b=auction.winningBid;
   return '<div class="bi'+(won&&!b.redeemed?' on':'')+'" role="listitem">'
     +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">'+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
     +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
     +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
-    +(won&&b.redeemed?'<div class="redeem-status" role="status"><b>Resgate solicitado</b><span>Status: Resgate em análise</span></div>':'')
+    +(won&&b.redeemed?redemptionStatusHTML(b):'')
     +(won&&!b.redeemed?'<button class="cta" type="button" data-redeem="'+b.id+'">Resgatar prêmio</button>':'')
     +'</div>';
 }
