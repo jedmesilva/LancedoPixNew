@@ -3616,6 +3616,10 @@ function paintHist(animateLatest=false){
       +'</div>';
   }).join('');
   history.innerHTML=rows||'<div class="cd history-empty" role="status"><span class="history-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 0 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg></span><span class="history-empty-copy"><strong class="history-empty-title">Nenhum lance ainda</strong><span class="history-empty-description">Os lances aparecerão aqui.</span></span></div>';
+  if(!rows){
+    const emptyIcon=history.querySelector('.history-empty-icon');
+    if(emptyIcon)emptyIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"></path><path d="m16 16 6-6"></path><path d="m21.5 10.5-8-8"></path><path d="m8 8 6-6"></path><path d="m8.5 7.5 8 8"></path></svg>';
+  }
   if(!animateLatest||!previousPositions)return;
   for(const row of history.children){
     const previousTop=previousPositions.get(row.dataset.historyKey);
