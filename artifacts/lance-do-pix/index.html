@@ -756,10 +756,88 @@ header .cta {
 
 .rc.lv .wn-rl {
   margin: 10px 0 0;
-  padding-top: 0;
-  font-size: 13px;
+}
+
+.rc:not(.lv) .wn-rl {
+  margin: 14px 0 0;
+}
+
+.auction-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.3;
+  transition: background .25s, color .25s;
+}
+
+.auction-status[data-tone="neutral"] {
+  background: #f1f1ee;
+  color: #4a4a46;
+}
+
+.auction-status[data-tone="positive"] {
+  background: #eef9c9;
+  color: #33440a;
+}
+
+.auction-status[data-tone="warning"] {
+  background: #fdf0d5;
+  color: #6b4308;
+}
+
+.auction-status[data-tone="danger"] {
+  background: #fde8e6;
+  color: #7a1f1a;
+}
+
+.auction-status[data-tone="info"] {
+  background: #e6f0fb;
+  color: #0c3d73;
+}
+
+.auction-status__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.auction-status[data-tone="neutral"] .auction-status__icon {
+  color: #8a8a84;
+}
+
+.auction-status[data-tone="positive"] .auction-status__icon {
+  color: #5f8a00;
+}
+
+.auction-status[data-tone="warning"] .auction-status__icon {
+  color: #e39a1b;
+}
+
+.auction-status[data-tone="danger"] .auction-status__icon {
+  color: #e5483d;
+}
+
+.auction-status[data-tone="info"] .auction-status__icon {
+  color: #2f80d9;
+}
+
+.auction-status__icon--urgent {
+  animation: auction-status-pulse 1s ease-in-out infinite;
+}
+
+.auction-status__text {
+  min-width: 0;
+}
+
+@keyframes auction-status-pulse {
+  0%, 100% { opacity: 1 }
+  50% { opacity: .35 }
 }
 
 .rc.lv .wn-tm {
@@ -2248,6 +2326,7 @@ html:has(dialog[open]) {
   .bd::before,
   .wn-tm[data-status="confirming"] .ring svg,
   #nxt[data-status="starting"] .ring svg,
+  .auction-status__icon--urgent,
   .rot,
   .cta[data-loading]::before,
   .loading-block {
@@ -2650,12 +2729,13 @@ try {
 <div class="lv-hd"><div class="ey" id="rpl">Prêmio</div><span class="tg"><svg id="rstate-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span id="rstate-label">Disputa encerrada</span></span></div>
 <div class="pz" id="rpz"></div><div class="bn" id="rbn" hidden></div>
 <div class="wn"><span class="wn-ic" id="rwic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><div class="wn-lb"><span class="wn-k" id="rwk">Lance vencedor</span><strong class="wn-vl" id="rwv"></strong><b id="rwt"></b></div><span class="wn-ck" id="rwck" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div>
-</article>
-<article class="rc lv" id="prz" aria-labelledby="lvt" hidden>
+ <p class="auction-status wn-rl" id="rvr" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+ </article>
+ <article class="rc lv" id="prz" aria-labelledby="lvt" hidden>
 <div class="lv-hd"><div class="ey">Prêmio</div><span class="tg l" id="lvg" data-p="live"><span id="lvs">Disputa ao vivo</span></span></div>
 <div class="pz" id="pz"></div><div class="bn" id="bn" hidden></div>
 <div class="wn" id="bid"><div class="wn-lb"><span class="wn-k"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg><span id="bl">Lance atual</span></span><strong class="wn-vl" id="bv"></strong><b id="whoText"></b></div><span class="wn-tm" id="lvc"><span class="ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rb" cx="20" cy="20" r="17" pathLength="100"/><circle class="rf" cx="20" cy="20" r="17" pathLength="100"/></svg><b id="clk" role="timer" aria-live="off"></b></span><small id="lvu" class="sr"></small></span></div>
-<p class="nt wn-rl" id="lvr" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+<p class="auction-status wn-rl" id="lvr" role="status" aria-live="polite" aria-atomic="true" hidden></p>
 </article>
 <section id="rec" hidden><div class="ey" style="margin-bottom:12px">Lances recentes</div><div id="hist" role="list"></div></section>
 <dialog id="hm" aria-labelledby="hmt"><div class="mh"><h2 id="hmt">Como funciona</h2><button class="mx" id="hmx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -2791,12 +2871,18 @@ import {
   Clock,
   Crown,
   createIcons,
+  Eye,
+  Flag,
+  Gavel,
   Lightbulb,
   LoaderCircle,
   Minus,
   Pause,
   Plus,
+  RefreshCw,
+  TriangleAlert,
   Trophy,
+  Undo2,
   X,
 } from "lucide";
 
@@ -2808,12 +2894,18 @@ const LUCIDE_ICONS = {
   CircleHelp,
   Clock,
   Crown,
+  Eye,
+  Flag,
+  Gavel,
   Lightbulb,
   LoaderCircle,
   Minus,
   Pause,
   Plus,
+  RefreshCw,
+  TriangleAlert,
   Trophy,
+  Undo2,
   X,
 };
 
@@ -2901,6 +2993,7 @@ const Server = (() => {
   let realtimeStarted = false;
   let hasConnectedOnce = false;
   let pendingBidAmount = null;
+  let justResetUntil = 0;
   let paymentExpiryRefreshId = null;
 
   const r2 = n => Math.round(n * 100) / 100;
@@ -2971,14 +3064,20 @@ const Server = (() => {
     if (notice) notice.hidden = true;
     if (initial) {
       lastStableState = key;
+      justResetUntil = 0;
       return;
+    }
+    const newLiveBid =
+      value.auction.phase === "live" &&
+      value.auction.round === previousRound &&
+      value.auction.value > previousValue;
+    if (value.auction.round !== previousRound) {
+      justResetUntil = 0;
+    } else if (newLiveBid) {
+      justResetUntil = value.auction.leader === 0 ? 0 : receivedAt + 3_000;
     }
     if (key !== lastStableState) {
       lastStableState = key;
-      const newLiveBid =
-        value.auction.phase === "live" &&
-        value.auction.round === previousRound &&
-        value.auction.value > previousValue;
       emit(newLiveBid ? "bid" : "render");
       emit("wallet");
       emit("session");
@@ -3218,11 +3317,17 @@ const Server = (() => {
     if (realtimeStarted) return;
     realtimeStarted = true;
     let previousHistorySecond = -1;
+    let previousJustReset = false;
     localClockTimer = setInterval(() => {
       const previousLeft = A.left;
       const previousSoon = A.soon;
       const previousPaymentLeft = W.pay?.left;
       syncTimers();
+      const justReset = Date.now() < justResetUntil;
+      if (justReset !== previousJustReset) {
+        previousJustReset = justReset;
+        emit("tick-bid");
+      }
       const historySecond = Math.floor(
         (Date.now() + serverClockOffset) / 1000,
       );
@@ -3270,6 +3375,9 @@ const Server = (() => {
     get controlsEnabled() {
       return state?.controlsEnabled ?? false;
     },
+    get justReset() {
+      return Date.now() < justResetUntil;
+    },
     minBid: () => A.minimumBid,
     bidStep: () => Math.max(0, r2(A.minimumBid - A.value)),
     bidCost: amount => r2(amount),
@@ -3285,6 +3393,8 @@ const Server = (() => {
       return result;
     },
     myBids: () => state?.bids ?? [],
+    hasBidInCurrentRound: () =>
+      state?.bids.some(bid => bid.round === A.round) ?? false,
     redeemable: () => state?.redeemable ?? 0,
     redeem: async (id, details) => {
       const result = await send("redeem", { bidId: id, ...details }, null);
@@ -3662,6 +3772,69 @@ function updateConfirmationWait(confirming){
   }
   return confirmationWaitSlow;
 }
+const AUCTION_STATUS_MESSAGES={
+  empty_open:()=>({text:'Dê o primeiro lance e saia na frente',icon:'gavel',tone:'neutral'}),
+  empty_ending:()=>({text:'Encerrando sem lances! Dê o seu agora',icon:'triangle-alert',tone:'danger',urgent:true}),
+  outbid:({nextBid})=>({text:'Alguém cobriu seu lance. Cubra com '+brl(nextBid),icon:'undo-2',tone:'warning'}),
+  watching:({nextBid})=>({text:'Já há lances. Cubra com '+brl(nextBid)+' para entrar',icon:'eye',tone:'neutral'}),
+  leading:()=>({text:'Você está na frente! Aguarde o fim',icon:'crown',tone:'positive'}),
+  leading_ending:()=>({text:'Você vence se ninguém cobrir!',icon:'clock',tone:'positive',urgent:true}),
+  losing_ending:({nextBid})=>({text:'Você está perdendo! Cubra com '+brl(nextBid)+' antes que acabe',icon:'triangle-alert',tone:'danger',urgent:true}),
+  reset:()=>({text:'Novo lance! O tempo foi reiniciado',icon:'refresh-cw',tone:'info'}),
+  ended_won:({prize})=>({text:'Parabéns, você levou '+brl(prize)+'!',icon:'trophy',tone:'positive'}),
+  ended_lost:()=>({text:'Disputa encerrada. Vence o próximo?',icon:'flag',tone:'neutral'}),
+  ended_no_bids:()=>({text:'Encerrada sem lances',icon:'flag',tone:'neutral'}),
+  inactive:()=>({text:'Não há disputa ativa no momento. Volte em breve.',icon:'flag',tone:'neutral'}),
+};
+function getAuctionStatusKey({status,secondsLeft,hasLeader,userHasBid,userIsLeader,justReset}){
+  const ending=secondsLeft<=10;
+  if(status==='ended'){
+    if(!hasLeader)return 'ended_no_bids';
+    return userIsLeader?'ended_won':'ended_lost';
+  }
+  if(status==='none')return 'inactive';
+  if(status!=='live')return null;
+  if(!hasLeader)return ending?'empty_ending':'empty_open';
+  if(userIsLeader)return ending?'leading_ending':'leading';
+  if(ending)return 'losing_ending';
+  if(justReset)return 'reset';
+  return userHasBid?'outbid':'watching';
+}
+function currentAuctionStatus(){
+  const key=getAuctionStatusKey({
+    status:A.phase,
+    secondsLeft:A.left,
+    hasLeader:A.leader>=0,
+    userHasBid:Server.hasBidInCurrentRound(),
+    userIsLeader:A.leader===0,
+    justReset:Server.justReset,
+  });
+  const createMessage=key?AUCTION_STATUS_MESSAGES[key]:null;
+  return createMessage?{key,...createMessage({prize:A.prize??0,nextBid:Server.minBid()})}:null;
+}
+function paintAuctionStatus(element,status){
+  if(!status){element.hidden=true;return}
+  element.hidden=false;
+  const currentText=element.querySelector('.auction-status__text')?.textContent;
+  if(
+    element.dataset.state===status.key&&
+    element.dataset.tone===status.tone&&
+    element.dataset.icon===status.icon&&
+    currentText===status.text
+  )return;
+  element.dataset.state=status.key;
+  element.dataset.tone=status.tone;
+  element.dataset.icon=status.icon;
+  const icon=lucideElement(
+    status.icon,
+    18,
+    'auction-status__icon'+(status.urgent?' auction-status__icon--urgent':''),
+  );
+  const text=document.createElement('span');
+  text.className='auction-status__text';
+  text.textContent=status.text;
+  element.replaceChildren(icon,text);
+}
 function paintBid(){
   const H=A.H,id=A.phase,live=id==='live',paused=id==='paused',none=id==='none',mine=A.leader===0,noLeader=A.leader<0,n=noLeader?'':(Server.cfg.N[A.leader]??'Participante'),confirming=live&&A.left<=0,urg=live&&A.left>0&&A.left<=10;
   const openingBid=noLeader&&(live||paused);
@@ -3691,23 +3864,10 @@ function paintBid(){
   $('lvc').style.setProperty('--rp',Math.max(0,Math.min(100,timerProgress)));
   $('lvc').toggleAttribute('data-urg',urg);
   $('lvc').toggleAttribute('data-urg-mine',urg&&mine);
-  const note=$('lvr');
-  note.hidden=(!live&&!none)||confirming;
-  const closingWithoutBids=live&&noLeader&&A.left<=10;
-  const closingWithLeader=live&&!noLeader&&A.left<=10;
-  note.textContent=none
-    ?'Não há disputa ativa no momento. Volte em breve.'
-    :noLeader
-    ?closingWithoutBids
-      ?'Sem lances até agora. Se o cronômetro zerar assim, a disputa termina sem ganhador.'
-      :'Seja o primeiro a dar um lance para vencer a disputa.'
-    :mine
-      ?closingWithLeader
-        ?'Se ninguém superar seu lance antes de o cronômetro zerar, você ganha o prêmio.'
-        :'Você deu o maior lance. Se ninguém superar até o cronômetro zerar, o prêmio é seu.'
-      :closingWithLeader
-        ?('Se ninguém superar o lance de '+n+' antes de o cronômetro zerar, '+n+' ganha o prêmio.')
-        :(n+' deu o maior lance. Se ninguém superar até o cronômetro zerar, '+n+' leva o prêmio.');
+  paintAuctionStatus(
+    $('lvr'),
+    (live&&!confirming)||none?currentAuctionStatus():null,
+  );
   paintSheet();
 }
 function paintResult(){
@@ -3723,6 +3883,7 @@ function paintResult(){
   $('rpz').innerHTML='<small>R$</small>'+fmt(A.prize??0);
   b.hidden=bonus===null;
   if(bonus!==null)b.textContent='+ R$ '+fmt(bonus)+' de bônus';
+  paintAuctionStatus($('rvr'),currentAuctionStatus());
 }
 function paintSheet(){
   const id=A.phase,live=id==='live',none=id==='none',mine=A.leader===0,min=Server.minBid(),c=$('cta'),paid=A.paid;
