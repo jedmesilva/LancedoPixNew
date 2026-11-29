@@ -676,14 +676,16 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
         : Promise.resolve([]),
       user
         ? db
-            .selectDistinctOn([disputesTable.id], {
+            .select({
               id: disputesTable.id,
               round: disputesTable.number,
               prizeCents: disputesTable.prizeCents,
               endedAt: disputesTable.endedAt,
-              userBidId: bidsTable.id,
-              highestUserBidCents: bidsTable.valueCents,
-              userBidResult: bidsTable.result,
+              highestUserBidCents: sql<bigint>`max(${bidsTable.valueCents})`.mapWith(
+                bidsTable.valueCents,
+              ),
+              winnerId: disputesTable.winnerId,
+              leaderBidId: disputesTable.leaderBidId,
             })
             .from(disputesTable)
             .innerJoin(
@@ -694,10 +696,17 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
               ),
             )
             .where(eq(disputesTable.status, "ended"))
-            .orderBy(
+            .groupBy(
               disputesTable.id,
-              desc(bidsTable.createdAt),
-              desc(bidsTable.valueCents),
+              disputesTable.number,
+              disputesTable.prizeCents,
+              disputesTable.endedAt,
+              disputesTable.winnerId,
+              disputesTable.leaderBidId,
+            )
+            .orderBy(
+              desc(disputesTable.endedAt),
+              desc(disputesTable.number),
             )
         : Promise.resolve([]),
       leader
@@ -748,7 +757,11 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     ...new Set(
       [
         ...ownRows.map((bid) => bid.id),
-        ...auctionHistoryRows.map((auction) => auction.userBidId),
+        ...auctionHistoryRows.flatMap((auction) =>
+          auction.winnerId === user?.id && auction.leaderBidId
+            ? [auction.leaderBidId]
+            : [],
+        ),
       ],
     ),
   ];
@@ -794,7 +807,8 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
   };
   const bids = ownRows.map(mapOwnBid);
   const auctionHistory = auctionHistoryRows.map((auction) => {
-    const won = auction.userBidResult === "won";
+    const won = auction.winnerId === user?.id;
+    const winningBidId = won ? auction.leaderBidId : null;
     return {
       id: auction.id,
       round: auction.round,
@@ -803,10 +817,10 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       highestUserBid: centsToMoney(auction.highestUserBidCents),
       result: won ? "won" : "lost",
       bonus: 0,
-      winningBidId: won ? auction.userBidId : null,
-      redeemed: won && redeemedIds.has(auction.userBidId),
-      redemptionStatus: won
-        ? (redemptionStatusByBid.get(auction.userBidId) ?? null)
+      winningBidId,
+      redeemed: winningBidId ? redeemedIds.has(winningBidId) : false,
+      redemptionStatus: winningBidId
+        ? (redemptionStatusByBid.get(winningBidId) ?? null)
         : null,
     } as const;
   });
