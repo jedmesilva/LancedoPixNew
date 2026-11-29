@@ -8,6 +8,9 @@
 
 export * from './apiError';
 export * from './auction';
+export * from './auctionHistoryItem';
+export * from './auctionHistoryItemRedemptionStatus';
+export * from './auctionHistoryItemResult';
 export * from './auctionPhase';
 export * from './authSession';
 export * from './bid';

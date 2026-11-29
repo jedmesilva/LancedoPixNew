@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { Auction } from './auction';
+import type { AuctionHistoryItem } from './auctionHistoryItem';
 import type { Bid } from './bid';
 import type { LanceStateCfg } from './lanceStateCfg';
 import type { User } from './user';
@@ -18,8 +19,8 @@ export interface LanceState {
   wallet: Wallet;
   user: User;
   bids: Bid[];
-  /** One latest bid per ended dispute the user participated in; active disputes are excluded. */
-  auctionHistory: Bid[];
+  /** Ended auctions the user participated in; active disputes are excluded. */
+  auctionHistory: AuctionHistoryItem[];
   redeemable: number;
   controlsEnabled: boolean;
 }

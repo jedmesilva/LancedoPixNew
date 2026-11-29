@@ -677,25 +677,23 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       user
         ? db
             .selectDistinctOn([disputesTable.id], {
-              id: bidsTable.id,
-              disputeId: disputesTable.id,
+              id: disputesTable.id,
               round: disputesTable.number,
-              valueCents: bidsTable.valueCents,
-              createdAt: bidsTable.createdAt,
-              endedAt: disputesTable.endedAt,
               prizeCents: disputesTable.prizeCents,
-              result: bidsTable.result,
-              leaderBidId: disputesTable.leaderBidId,
-              disputeStatus: disputesTable.status,
+              endedAt: disputesTable.endedAt,
+              userBidId: bidsTable.id,
+              highestUserBidCents: bidsTable.valueCents,
+              userBidResult: bidsTable.result,
             })
-            .from(bidsTable)
-            .innerJoin(disputesTable, eq(bidsTable.disputeId, disputesTable.id))
-            .where(
+            .from(disputesTable)
+            .innerJoin(
+              bidsTable,
               and(
+                eq(bidsTable.disputeId, disputesTable.id),
                 eq(bidsTable.userId, user.id),
-                eq(disputesTable.status, "ended"),
               ),
             )
+            .where(eq(disputesTable.status, "ended"))
             .orderBy(
               disputesTable.id,
               desc(bidsTable.createdAt),
@@ -748,7 +746,10 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
 
   const ownBidIds = [
     ...new Set(
-      [...ownRows, ...auctionHistoryRows].map((bid) => bid.id),
+      [
+        ...ownRows.map((bid) => bid.id),
+        ...auctionHistoryRows.map((auction) => auction.userBidId),
+      ],
     ),
   ];
   const payoutRows = ownBidIds.length
@@ -792,9 +793,25 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     } as const;
   };
   const bids = ownRows.map(mapOwnBid);
-  const auctionHistory = auctionHistoryRows.map(mapOwnBid);
+  const auctionHistory = auctionHistoryRows.map((auction) => {
+    const won = auction.userBidResult === "won";
+    return {
+      id: auction.id,
+      round: auction.round,
+      prize: centsToMoney(auction.prizeCents),
+      endedAt: auction.endedAt?.getTime() ?? null,
+      highestUserBid: centsToMoney(auction.highestUserBidCents),
+      result: won ? "won" : "lost",
+      bonus: 0,
+      winningBidId: won ? auction.userBidId : null,
+      redeemed: won && redeemedIds.has(auction.userBidId),
+      redemptionStatus: won
+        ? (redemptionStatusByBid.get(auction.userBidId) ?? null)
+        : null,
+    } as const;
+  });
   const redeemable = auctionHistory.filter(
-    (bid) => bid.status === "won" && !bid.redeemed,
+    (auction) => auction.result === "won" && !auction.redeemed,
   ).length;
 
   const bonusCents = bonusRows.reduce((sum, row) => sum + row.amountCents, 0n);

@@ -4222,31 +4222,12 @@ function paintAcct(){
   paintThemeSetting();
 }
 function userAuctions(){
-  const groups=new Map();
-  for(const bid of Server.auctionHistory()){
-    let auction=groups.get(bid.round);
-    if(!auction){
-      auction={round:bid.round,prize:bid.prize,bids:[],endedAt:bid.endedAt};
-      groups.set(bid.round,auction);
-    }
-    if(bid.endedAt!=null)auction.endedAt=bid.endedAt;
-    auction.bids.push(bid);
-  }
-  return [...groups.values()].map(auction=>{
-    const winningBid=auction.bids.find(bid=>bid.status==='won')??null;
-    const highestBid=auction.bids.reduce(
-      (highest,bid)=>bid.value>highest.value?bid:highest,
-      auction.bids[0],
-    );
-    return {
-      ...auction,
-      current:false,
-      bidCount:auction.bids.length,
-      highestValue:highestBid.value,
-      winningBid,
-      status:winningBid?'won':'lost',
-    };
-  }).sort((a,b)=>(b.endedAt??0)-(a.endedAt??0));
+  return Server.auctionHistory().map(auction=>({
+    ...auction,
+    current:false,
+    highestValue:auction.highestUserBid,
+    status:auction.result,
+  }));
 }
 const REDEMPTION_STATUS_COPY={
   requested:{
@@ -4266,25 +4247,25 @@ const REDEMPTION_STATUS_COPY={
     detail:'',
   },
 };
-function redemptionStatusHTML(bid){
-  const status=bid.redemptionStatus,copy=REDEMPTION_STATUS_COPY[status];
+function redemptionStatusHTML(auction){
+  const status=auction.redemptionStatus,copy=REDEMPTION_STATUS_COPY[status];
   const displayedStatus=copy?status:'unknown';
   const label=copy?.label??'Status indisponível';
   const detail=copy?.detail??'';
-  return '<div class="redeem-status" role="status" data-status="'+displayedStatus+'" data-testid="status-redemption-'+bid.id+'">'
+  return '<div class="redeem-status" role="status" data-status="'+displayedStatus+'" data-testid="status-redemption-'+auction.winningBidId+'">'
     +'<div class="redeem-status__copy"><b>'+label+'</b>'
     +(detail?'<span class="redeem-status__detail">'+detail+'</span>':'')
     +'</div>'
     +'</div>';
 }
 function auctionHTML(auction){
-  const [c,l]=ST[auction.status],won=auction.status==='won',b=auction.winningBid;
-  return '<div class="bi'+(won&&!b.redeemed?' on':'')+'" role="listitem">'
+  const [c,l]=ST[auction.status],won=auction.status==='won';
+  return '<div class="bi'+(won&&!auction.redeemed?' on':'')+'" role="listitem">'
     +'<div class="tp"><div><b class="vl">'+brl(auction.prize)+'</b><span class="dt">'+auctionEndedLabel(auction.endedAt,auction.current)+'</span></div><span class="tg '+c+'">'+(won?CKS:'')+l+'</span></div>'
     +'<div class="pr"><span>Seu maior lance</span><b>'+brl(auction.highestValue)+'</b></div>'
-    +(won&&b.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(b.bonus)+'</b></div>':'')
-    +(won&&b.redeemed?redemptionStatusHTML(b):'')
-    +(won&&!b.redeemed?'<button class="cta" type="button" data-redeem="'+b.id+'">Resgatar prêmio</button>':'')
+    +(won&&auction.bonus>0?'<div class="pr"><span>Bônus</span><b>+ '+brl(auction.bonus)+'</b></div>':'')
+    +(won&&auction.redeemed?redemptionStatusHTML(auction):'')
+    +(won&&!auction.redeemed?'<button class="cta" type="button" data-redeem="'+auction.winningBidId+'">Resgatar prêmio</button>':'')
     +'</div>';
 }
 function paintAuctions(){

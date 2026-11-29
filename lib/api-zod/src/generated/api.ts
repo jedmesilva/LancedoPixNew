@@ -220,18 +220,17 @@ export const GetLanceStateResponse = zod.object({
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
   "auctionHistory": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.string().uuid().describe('Auction dispute ID.'),
   "round": zod.number().int(),
-  "value": zod.number(),
-  "at": zod.number().int(),
-  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the dispute ended.'),
   "prize": zod.number(),
+  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the auction ended.'),
+  "highestUserBid": zod.number(),
+  "result": zod.enum(['won', 'lost']),
   "bonus": zod.number(),
-  "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
+  "winningBidId": zod.string().uuid().nullable(),
   "redeemed": zod.boolean(),
-  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
-  "status": zod.enum(['won', 'leading', 'outbid'])
-})).describe('One latest bid per ended dispute the user participated in; active disputes are excluded.'),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable()
+}).describe('One ended auction the signed-in user participated in, with a summary of their result.')).describe('Ended auctions the user participated in; active disputes are excluded.'),
   "redeemable": zod.number().int(),
   "controlsEnabled": zod.boolean()
 })
@@ -328,18 +327,17 @@ export const PostLanceActionResponse = zod.object({
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
   "auctionHistory": zod.array(zod.object({
-  "id": zod.string().uuid(),
+  "id": zod.string().uuid().describe('Auction dispute ID.'),
   "round": zod.number().int(),
-  "value": zod.number(),
-  "at": zod.number().int(),
-  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the dispute ended.'),
   "prize": zod.number(),
+  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the auction ended.'),
+  "highestUserBid": zod.number(),
+  "result": zod.enum(['won', 'lost']),
   "bonus": zod.number(),
-  "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
+  "winningBidId": zod.string().uuid().nullable(),
   "redeemed": zod.boolean(),
-  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
-  "status": zod.enum(['won', 'leading', 'outbid'])
-})).describe('One latest bid per ended dispute the user participated in; active disputes are excluded.'),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable()
+}).describe('One ended auction the signed-in user participated in, with a summary of their result.')).describe('Ended auctions the user participated in; active disputes are excluded.'),
   "redeemable": zod.number().int(),
   "controlsEnabled": zod.boolean()
 })

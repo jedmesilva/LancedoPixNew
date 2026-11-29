@@ -197,6 +197,50 @@ export interface Bid {
   status: BidStatus;
 }
 
+export type AuctionHistoryItemResult = typeof AuctionHistoryItemResult[keyof typeof AuctionHistoryItemResult];
+
+
+export const AuctionHistoryItemResult = {
+  won: 'won',
+  lost: 'lost',
+} as const;
+
+/**
+ * @nullable
+ */
+export type AuctionHistoryItemRedemptionStatus = typeof AuctionHistoryItemRedemptionStatus[keyof typeof AuctionHistoryItemRedemptionStatus] | null;
+
+
+export const AuctionHistoryItemRedemptionStatus = {
+  requested: 'requested',
+  under_review: 'under_review',
+  paid: 'paid',
+  rejected: 'rejected',
+} as const;
+
+/**
+ * One ended auction the signed-in user participated in, with a summary of their result.
+ */
+export interface AuctionHistoryItem {
+  /** Auction dispute ID. */
+  id: string;
+  round: number;
+  prize: number;
+  /**
+     * Unix timestamp in milliseconds when the auction ended.
+     * @nullable
+     */
+  endedAt: number | null;
+  highestUserBid: number;
+  result: AuctionHistoryItemResult;
+  bonus: number;
+  /** @nullable */
+  winningBidId: string | null;
+  redeemed: boolean;
+  /** @nullable */
+  redemptionStatus: AuctionHistoryItemRedemptionStatus;
+}
+
 export type LanceStateCfg = {
   N: string[];
   TOTAL: number;
@@ -209,8 +253,8 @@ export interface LanceState {
   wallet: Wallet;
   user: User;
   bids: Bid[];
-  /** One latest bid per ended dispute the user participated in; active disputes are excluded. */
-  auctionHistory: Bid[];
+  /** Ended auctions the user participated in; active disputes are excluded. */
+  auctionHistory: AuctionHistoryItem[];
   redeemable: number;
   controlsEnabled: boolean;
 }

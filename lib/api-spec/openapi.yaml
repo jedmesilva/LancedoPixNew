@@ -325,6 +325,23 @@ components:
           enum: [requested, under_review, paid, rejected, null]
         status: { type: string, enum: [won, leading, outbid] }
       required: [id, round, value, at, endedAt, prize, bonus, res, redeemed, redemptionStatus, status]
+    AuctionHistoryItem:
+      type: object
+      description: One ended auction the signed-in user participated in, with a summary of their result.
+      properties:
+        id: { type: string, format: uuid, description: Auction dispute ID. }
+        round: { type: integer }
+        prize: { type: number }
+        endedAt: { type: [integer, "null"], description: Unix timestamp in milliseconds when the auction ended. }
+        highestUserBid: { type: number }
+        result: { type: string, enum: [won, lost] }
+        bonus: { type: number }
+        winningBidId: { type: [string, "null"], format: uuid }
+        redeemed: { type: boolean }
+        redemptionStatus:
+          type: [string, "null"]
+          enum: [requested, under_review, paid, rejected, null]
+      required: [id, round, prize, endedAt, highestUserBid, result, bonus, winningBidId, redeemed, redemptionStatus]
     LanceState:
       type: object
       properties:
@@ -345,8 +362,8 @@ components:
           items: { $ref: "#/components/schemas/Bid" }
         auctionHistory:
           type: array
-          description: One latest bid per ended dispute the user participated in; active disputes are excluded.
-          items: { $ref: "#/components/schemas/Bid" }
+          description: Ended auctions the user participated in; active disputes are excluded.
+          items: { $ref: "#/components/schemas/AuctionHistoryItem" }
         redeemable: { type: integer }
         controlsEnabled: { type: boolean }
       required: [serverTime, cfg, auction, wallet, user, bids, auctionHistory, redeemable, controlsEnabled]
