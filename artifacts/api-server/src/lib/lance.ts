@@ -630,7 +630,14 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
         : START;
   const noActiveDispute = phase === "blocked";
   const valueCents = leader?.valueCents ?? currentDispute.startingValueCents;
-  const [walletRows, topupRows, ownRows, payoutForLeader, bonusRows] =
+  const [
+    walletRows,
+    topupRows,
+    ownRows,
+    auctionHistoryRows,
+    payoutForLeader,
+    bonusRows,
+  ] =
     await Promise.all([
       user
         ? db
@@ -666,6 +673,34 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
             .where(eq(bidsTable.userId, user.id))
             .orderBy(desc(bidsTable.createdAt))
             .limit(50)
+        : Promise.resolve([]),
+      user
+        ? db
+            .selectDistinctOn([disputesTable.id], {
+              id: bidsTable.id,
+              disputeId: disputesTable.id,
+              round: disputesTable.number,
+              valueCents: bidsTable.valueCents,
+              createdAt: bidsTable.createdAt,
+              endedAt: disputesTable.endedAt,
+              prizeCents: disputesTable.prizeCents,
+              result: bidsTable.result,
+              leaderBidId: disputesTable.leaderBidId,
+              disputeStatus: disputesTable.status,
+            })
+            .from(bidsTable)
+            .innerJoin(disputesTable, eq(bidsTable.disputeId, disputesTable.id))
+            .where(
+              and(
+                eq(bidsTable.userId, user.id),
+                eq(disputesTable.status, "ended"),
+              ),
+            )
+            .orderBy(
+              disputesTable.id,
+              desc(bidsTable.createdAt),
+              desc(bidsTable.valueCents),
+            )
         : Promise.resolve([]),
       leader
         ? db
@@ -711,7 +746,11 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     };
   }
 
-  const ownBidIds = ownRows.map((bid) => bid.id);
+  const ownBidIds = [
+    ...new Set(
+      [...ownRows, ...auctionHistoryRows].map((bid) => bid.id),
+    ),
+  ];
   const payoutRows = ownBidIds.length
     ? await db
         .select({
@@ -725,7 +764,7 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
   const redemptionStatusByBid = new Map(
     payoutRows.map((row) => [row.bidId, row.status]),
   );
-  const bids = ownRows.map((bid) => {
+  const mapOwnBid = (bid: (typeof ownRows)[number]) => {
     const isLeader =
       bid.disputeId === currentDispute.id && bid.leaderBidId === bid.id;
     const result =
@@ -751,8 +790,10 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       redemptionStatus: redemptionStatusByBid.get(bid.id) ?? null,
       status,
     } as const;
-  });
-  const redeemable = bids.filter(
+  };
+  const bids = ownRows.map(mapOwnBid);
+  const auctionHistory = auctionHistoryRows.map(mapOwnBid);
+  const redeemable = auctionHistory.filter(
     (bid) => bid.status === "won" && !bid.redeemed,
   ).length;
 
@@ -800,6 +841,7 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       testAccount: user?.testAccount ?? false,
     },
     bids,
+    auctionHistory,
     redeemable,
     controlsEnabled: false,
   });

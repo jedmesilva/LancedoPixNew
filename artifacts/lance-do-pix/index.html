@@ -3144,6 +3144,10 @@ const Server = (() => {
       return false;
     }
 
+    const endedCurrentRound =
+      snapshot.auction.round === A.round &&
+      (A.phase === "live" || A.phase === "paused") &&
+      (snapshot.auction.phase === "ended" || snapshot.auction.phase === "soon");
     const ownLeaderBid =
       U.signedIn &&
       (pendingBidAmount === snapshot.auction.value ||
@@ -3184,6 +3188,7 @@ const Server = (() => {
     };
     const receivedAt = Date.now();
     applySnapshot(value, receivedAt, receivedAt);
+    if (U.signedIn && endedCurrentRound) void refreshFromRealtime();
     return true;
   }
 
@@ -3437,6 +3442,7 @@ const Server = (() => {
       return result;
     },
     myBids: () => state?.bids ?? [],
+    auctionHistory: () => state?.auctionHistory ?? [],
     hasBidInCurrentRound: () =>
       state?.bids.some(bid => bid.round === A.round) ?? false,
     redeemable: () => state?.redeemable ?? 0,
@@ -4217,7 +4223,7 @@ function paintAcct(){
 }
 function userAuctions(){
   const groups=new Map();
-  for(const bid of Server.myBids()){
+  for(const bid of Server.auctionHistory()){
     let auction=groups.get(bid.round);
     if(!auction){
       auction={round:bid.round,prize:bid.prize,bids:[],endedAt:bid.endedAt};
@@ -4228,23 +4234,19 @@ function userAuctions(){
   }
   return [...groups.values()].map(auction=>{
     const winningBid=auction.bids.find(bid=>bid.status==='won')??null;
-    const current=auction.round===A.round&&(A.phase==='live'||A.phase==='paused');
     const highestBid=auction.bids.reduce(
       (highest,bid)=>bid.value>highest.value?bid:highest,
       auction.bids[0],
     );
     return {
       ...auction,
-      endedAt:current?null:auction.endedAt,
-      current,
+      current:false,
       bidCount:auction.bids.length,
       highestValue:highestBid.value,
       winningBid,
-      status:winningBid?'won':current
-        ?auction.bids.some(bid=>bid.status==='leading')?'leading':'outbid'
-        :'lost',
+      status:winningBid?'won':'lost',
     };
-  });
+  }).sort((a,b)=>(b.endedAt??0)-(a.endedAt??0));
 }
 const REDEMPTION_STATUS_COPY={
   requested:{

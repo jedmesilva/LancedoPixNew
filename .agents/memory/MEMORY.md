@@ -25,3 +25,4 @@
 - [Static auction status icons](static-auction-status-icons.md) — Keep auction message icons still; urgency can come from color and copy, not blinking.
 - [Auction status themes](auction-status-theme-colors.md) — Keep auction message backgrounds, text, and icons legible in light and dark themes.
 - [Redemption status display](redemption-status-display.md) — Show one current request state, then a distinct next-step message instead of repeating status labels.
+- [My auctions history](my-auctions-history.md) — Treat “Meus leilões” as completed history; keep active-dispute participation data separate.

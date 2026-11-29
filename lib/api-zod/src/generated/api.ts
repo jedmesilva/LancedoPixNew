@@ -219,6 +219,19 @@ export const GetLanceStateResponse = zod.object({
   "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
+  "auctionHistory": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "round": zod.number().int(),
+  "value": zod.number(),
+  "at": zod.number().int(),
+  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the dispute ended.'),
+  "prize": zod.number(),
+  "bonus": zod.number(),
+  "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
+  "redeemed": zod.boolean(),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
+  "status": zod.enum(['won', 'leading', 'outbid'])
+})).describe('One latest bid per ended dispute the user participated in; active disputes are excluded.'),
   "redeemable": zod.number().int(),
   "controlsEnabled": zod.boolean()
 })
@@ -314,6 +327,19 @@ export const PostLanceActionResponse = zod.object({
   "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
   "status": zod.enum(['won', 'leading', 'outbid'])
 })),
+  "auctionHistory": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "round": zod.number().int(),
+  "value": zod.number(),
+  "at": zod.number().int(),
+  "endedAt": zod.number().int().nullable().describe('Unix timestamp in milliseconds when the dispute ended.'),
+  "prize": zod.number(),
+  "bonus": zod.number(),
+  "res": zod.union([zod.literal('won'),zod.literal('lost'),zod.literal(null)]).nullable(),
+  "redeemed": zod.boolean(),
+  "redemptionStatus": zod.union([zod.literal('requested'),zod.literal('under_review'),zod.literal('paid'),zod.literal('rejected'),zod.literal(null)]).nullable(),
+  "status": zod.enum(['won', 'leading', 'outbid'])
+})).describe('One latest bid per ended dispute the user participated in; active disputes are excluded.'),
   "redeemable": zod.number().int(),
   "controlsEnabled": zod.boolean()
 })

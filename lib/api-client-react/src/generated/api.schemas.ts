@@ -209,6 +209,8 @@ export interface LanceState {
   wallet: Wallet;
   user: User;
   bids: Bid[];
+  /** One latest bid per ended dispute the user participated in; active disputes are excluded. */
+  auctionHistory: Bid[];
   redeemable: number;
   controlsEnabled: boolean;
 }

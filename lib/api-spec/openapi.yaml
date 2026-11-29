@@ -343,9 +343,13 @@ components:
         bids:
           type: array
           items: { $ref: "#/components/schemas/Bid" }
+        auctionHistory:
+          type: array
+          description: One latest bid per ended dispute the user participated in; active disputes are excluded.
+          items: { $ref: "#/components/schemas/Bid" }
         redeemable: { type: integer }
         controlsEnabled: { type: boolean }
-      required: [serverTime, cfg, auction, wallet, user, bids, redeemable, controlsEnabled]
+      required: [serverTime, cfg, auction, wallet, user, bids, auctionHistory, redeemable, controlsEnabled]
     LanceAction:
       type: object
       properties:
