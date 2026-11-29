@@ -2180,10 +2180,10 @@ html:has(dialog[open]) {
 
 .redeem-status {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 14px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--r-xs);
   background: color-mix(in srgb,var(--ln) 30%,var(--sf));
   color: var(--mu);
@@ -2195,22 +2195,45 @@ html:has(dialog[open]) {
   flex: none;
   width: 8px;
   height: 8px;
+  margin-top: 4px;
   border-radius: var(--r-round);
   background: currentColor;
   content: "";
 }
+.redeem-status__copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.redeem-status__copy b {
+  color: var(--tx);
+  font-size: 14px;
+}
+.redeem-status__detail {
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.redeem-status[data-status="requested"],
 .redeem-status[data-status="under_review"] {
   background: color-mix(in srgb,var(--status-info-icon) 10%,var(--sf));
+  color: var(--status-info-fg);
+}
+.redeem-status[data-status="requested"] .redeem-status__copy b,
+.redeem-status[data-status="under_review"] .redeem-status__copy b {
   color: var(--status-info-fg);
 }
 .redeem-status[data-status="paid"] {
   background: color-mix(in srgb,var(--bn) 55%,var(--sf));
   color: var(--gt);
 }
+.redeem-status[data-status="paid"] .redeem-status__copy b { color: var(--gt); }
 .redeem-status[data-status="rejected"] {
   background: color-mix(in srgb,var(--al) 12%,var(--sf));
   color: var(--al);
 }
+.redeem-status[data-status="rejected"] .redeem-status__copy b { color: var(--al); }
 #rdm .tf + .tf { margin-top: 14px; }
 #rdm .redemption-note {
   margin: 16px 0 0;
@@ -4225,17 +4248,33 @@ function userAuctions(){
     };
   });
 }
-const REDEMPTION_STATUS_LABELS={
-  requested:'Solicitado',
-  under_review:'Em análise',
-  paid:'Pago',
-  rejected:'Recusado',
+const REDEMPTION_STATUS_COPY={
+  requested:{
+    label:'Resgate solicitado',
+    detail:'Sua solicitação está em análise!',
+  },
+  under_review:{
+    label:'Resgate solicitado',
+    detail:'Sua solicitação está em análise!',
+  },
+  paid:{
+    label:'Resgate concluído',
+    detail:'',
+  },
+  rejected:{
+    label:'Resgate recusado',
+    detail:'',
+  },
 };
 function redemptionStatusHTML(bid){
-  const status=bid.redemptionStatus,label=REDEMPTION_STATUS_LABELS[status]??'Status indisponível';
-  const displayedStatus=label==='Status indisponível'?'unknown':status;
+  const status=bid.redemptionStatus,copy=REDEMPTION_STATUS_COPY[status];
+  const displayedStatus=copy?status:'unknown';
+  const label=copy?.label??'Status indisponível';
+  const detail=copy?.detail??'';
   return '<div class="redeem-status" role="status" data-status="'+displayedStatus+'" data-testid="status-redemption-'+bid.id+'">'
-    +'<span>'+label+'</span>'
+    +'<div class="redeem-status__copy"><b>'+label+'</b>'
+    +(detail?'<span class="redeem-status__detail">'+detail+'</span>':'')
+    +'</div>'
     +'</div>';
 }
 function auctionHTML(auction){
