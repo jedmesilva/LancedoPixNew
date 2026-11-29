@@ -2820,7 +2820,7 @@ try {
 <div class="sim" id="amsim" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--ln)"><em>Simulação de status do pagamento</em></div></dialog>
 <dialog id="ac" aria-labelledby="act"><div class="mh"><button class="id ac-profile" id="account-profile" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-open-profile"><span class="av" id="acv" aria-hidden="true"></span><span class="ac-profile-copy"><span class="ac-profile-name" id="act"></span><span class="nt" id="acm"></span></span><svg class="ac-profile-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="cd"><div class="ey">Meus créditos</div><div class="bv" id="acb"></div><p class="nt">Créditos para dar lances</p><button class="cta" id="aca" type="button">Adicionar créditos</button></section>
-<button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus leilões</b><small id="acs"></small></span><span class="tg w" id="acg" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus leilões</b><small id="acs"></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
  <button class="lk theme-row" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Ativar modo escuro" data-testid="switch-theme"><span><b>Aparência</b><small id="theme-value">Modo claro</small></span><span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span></button>
 <button class="cta g" id="aco" type="button">Sair da conta</button></dialog>
 <dialog id="ep" aria-labelledby="ept"><div class="mh"><div class="id"><button class="mx bk" id="epb" type="button" aria-label="Voltar para a conta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="ept">Perfil</h2></div><button class="mx" id="epx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -4210,11 +4210,10 @@ function toggleTheme(){
   paintThemeSetting();
 }
 function paintAcct(){
-  const auctions=userAuctions(),n=Server.redeemable(),g=$('acg');
+  const auctions=userAuctions();
   $('acv').textContent=ini();$('act').textContent=U.name;$('acm').textContent=U.testAccount?U.email+' · Conta de teste':U.email;
   $('acb').textContent=brl(W.bal);
   $('acs').textContent=auctions.length?plural(auctions.length,'leilão disputado','leilões disputados'):'Nenhum leilão disputado';
-  g.hidden=n<1;g.textContent=n+' para resgatar';
   paintThemeSetting();
 }
 function userAuctions(){
