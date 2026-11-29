@@ -1080,24 +1080,19 @@ header .cta {
   min-height: 118px;
   margin-top: 8px;
   padding: 12px 16px;
-  border: 1px solid var(--ln);
-  border-radius: var(--r-card);
-  background: color-mix(in srgb,var(--ln) 14%,var(--sf));
 }
 
 .history-empty-icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-round);
-  background: color-mix(in srgb,var(--ln) 24%,var(--sf));
+  width: 28px;
+  height: 28px;
   color: var(--gt);
 }
 
 .history-empty-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 .history-empty-copy {
@@ -3620,7 +3615,7 @@ function paintHist(animateLatest=false){
       +(currentLeader?'<span class="history-current-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 5 5 5-8 5 8 5-5-2 14H4L2 5Z"/><path d="M4 19h16"/></svg></span>':'<span class="wn-tm" aria-hidden="true">'+remainingTime+'<small>'+(remainingSeconds<60?(remainingSeconds===1?'restante':'restantes'):'restante')+'</small></span>')
       +'</div>';
   }).join('');
-  history.innerHTML=rows||'<div class="history-empty" role="status"><span class="history-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 7v10M7 12h10"></path></svg></span><span class="history-empty-copy"><strong class="history-empty-title">Nenhum lance ainda</strong><span class="history-empty-description">Os lances aparecerão aqui.</span></span></div>';
+  history.innerHTML=rows||'<div class="cd history-empty" role="status"><span class="history-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 0 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg></span><span class="history-empty-copy"><strong class="history-empty-title">Nenhum lance ainda</strong><span class="history-empty-description">Os lances aparecerão aqui.</span></span></div>';
   if(!animateLatest||!previousPositions)return;
   for(const row of history.children){
     const previousTop=previousPositions.get(row.dataset.historyKey);
