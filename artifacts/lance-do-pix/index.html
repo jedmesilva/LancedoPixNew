@@ -3773,7 +3773,7 @@ function updateConfirmationWait(confirming){
   return confirmationWaitSlow;
 }
 const AUCTION_STATUS_MESSAGES={
-  empty_open:()=>({text:'Dê o primeiro lance na disputa!',icon:'gavel',tone:'neutral'}),
+  empty_open:()=>({text:'Dê o primeiro lance para entrar na disputa e levar o prêmio!',icon:'gavel',tone:'neutral'}),
   empty_ending:()=>({text:'Última chance! Dê um lance agora e o prêmio pode ser seu.',icon:'triangle-alert',tone:'danger',urgent:true}),
   outbid:({leaderName,nextBid})=>({text:leaderName+' cobriu seu lance! Dê um lance de '+brl(nextBid)+' para retomar a posição.',icon:'undo-2',tone:'warning'}),
   watching:({leaderName,bidStep})=>({text:leaderName+' deu o maior lance. Supere o lance atual por '+brl(bidStep)+' e entre na disputa.',icon:'eye',tone:'neutral'}),
