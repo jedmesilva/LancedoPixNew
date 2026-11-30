@@ -1815,27 +1815,95 @@ html:has(dialog[open]) {
 }
 
 .cpm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-top: 28px;
 }
 
 .cpm-card {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   width: 100%;
+  min-height: 86px;
+  padding: 16px;
+  border: 2px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  color: var(--tx);
   text-align: left;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+
+.cpm-card:active {
+  transform: scale(.99);
+}
+
+.cpm-card:focus-visible {
+  outline: 3px solid color-mix(in srgb,var(--gr) 45%,transparent);
+  outline-offset: 2px;
 }
 
 .cpm-card[aria-checked="true"] {
-  border: 2px solid var(--gr);
-  background: color-mix(in srgb,var(--lm) 12%,var(--sf));
+  border-color: var(--tx);
+  background: color-mix(in srgb,var(--lm) 36%,var(--sf));
 }
 
-.cpm-card .tp {
-  align-items: center;
+.cpm-radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--mu);
+  border-radius: var(--r-round);
 }
 
-.cpm-copy {
+.cpm-card[aria-checked="true"] .cpm-radio {
+  border-color: var(--tx);
+  background: var(--tx);
+}
+
+.cpm-card[aria-checked="true"] .cpm-radio::after {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-round);
+  background: var(--lm);
+  content: "";
+}
+
+.cpm-info {
   flex: 1;
   min-width: 0;
+}
+
+.cpm-price {
+  display: block;
+  font: 800 24px/1.1 var(--font-display);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpm-detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--mu);
+  font-size: 14px;
+}
+
+.cpm-bonus {
+  flex: none;
+  max-width: 44%;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--lm);
+  color: var(--on-lm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .cpm-tag {
@@ -1850,9 +1918,23 @@ html:has(dialog[open]) {
   font-weight: 700;
 }
 
-.cpm-bonus {
-  flex: none;
-  margin: 0;
+.cpm-foot {
+  min-height: 18px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.cpm-disclaimer {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+#credit-packages .cpm-load-error {
+  text-align: center;
+}
+
+#credit-packages .cpm-load-error button {
+  margin-top: 8px;
 }
 
 .rtl {
@@ -2866,8 +2948,8 @@ try {
 <div id="ama">
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
-<p class="nt" id="am-foot" aria-live="polite"></p>
-<p class="nt">A integração Pix ainda não está ativa. Esta confirmação é simulada e não envia nem cobra um Pix.</p></div>
+<p class="nt cpm-foot" id="am-foot" aria-live="polite"></p>
+<p class="nt cpm-disclaimer">A integração Pix ainda não está ativa. Esta confirmação é simulada e não envia nem cobra um Pix.</p></div>
 <div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
 <p class="nt" style="text-align:center">Recarga simulada. Nenhuma cobrança, transferência ou confirmação bancária será realizada.</p>
 <button class="cta g" id="apa" type="button">Voltar aos pacotes</button></div>
@@ -4150,10 +4232,11 @@ function paintAm(){
     message.className='nt';message.setAttribute('role','status');message.textContent='Carregando pacotes...';
     list.append(message);
   }else if(creditPackagesError){
-    const message=document.createElement('p');
-    message.className='nt';message.setAttribute('role','alert');message.textContent='Não foi possível carregar os pacotes. Tente novamente.';
+    const message=document.createElement('div');
+    message.className='nt cpm-load-error';message.setAttribute('role','alert');
+    const text=document.createElement('p');text.textContent='Não foi possível carregar os pacotes. Tente novamente.';
     const retry=document.createElement('button');retry.type='button';retry.className='tb';retry.textContent='Tentar novamente';retry.addEventListener('click',loadCreditPackages);
-    list.append(message,retry);
+    message.append(text,retry);list.append(message);
   }else if(!creditPackages.length){
     const message=document.createElement('p');
     message.className='nt';message.setAttribute('role','status');message.textContent='Nenhum pacote de créditos está disponível no momento.';
@@ -4161,8 +4244,7 @@ function paintAm(){
   }else{
     for(const item of creditPackages){
       const card=document.createElement('button');
-      card.type='button';card.role='radio';card.className='bi cpm-card';
-      card.classList.toggle('on',item.id===selectedCreditPackageId);
+      card.type='button';card.role='radio';card.className='cpm-card';
       card.setAttribute('aria-checked',String(item.id===selectedCreditPackageId));
       card.tabIndex=item.id===selectedCreditPackageId?0:-1;
       card.addEventListener('click',()=>{selectedCreditPackageId=item.id;paintAm()});
@@ -4175,20 +4257,19 @@ function paintAm(){
         paintAm();
         list.querySelectorAll('[role="radio"]')[next]?.focus();
       });
-      const top=document.createElement('div');top.className='tp';
-      const info=document.createElement('div');info.className='cpm-copy';
-      const price=document.createElement('strong');price.className='vl';price.textContent=packageMoney(item.priceCents);
-      info.append(price);
       if(item.tag){
         const tag=document.createElement('span');tag.className='cpm-tag';tag.textContent=item.tag;card.append(tag);
       }
-      const detail=document.createElement('small');detail.className='dt';detail.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
-      info.append(detail);top.append(info);
+      const radio=document.createElement('span');radio.className='cpm-radio';radio.setAttribute('aria-hidden','true');
+      const info=document.createElement('span');info.className='cpm-info';
+      const price=document.createElement('span');price.className='cpm-price';price.textContent=packageMoney(item.priceCents);
+      const detail=document.createElement('span');detail.className='cpm-detail';detail.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
+      info.append(price,detail);card.append(radio,info);
       if(item.bonusCents>0){
-        const bonus=document.createElement('span');bonus.className='bn cpm-bonus';
-        bonus.textContent='+'+packageMoney(item.bonusCents)+' de bônus';top.append(bonus);
+        const bonus=document.createElement('span');bonus.className='cpm-bonus';
+        bonus.textContent='+'+packageMoney(item.bonusCents)+' de bônus';card.append(bonus);
       }
-      card.append(top);list.append(card);
+      list.append(card);
     }
   }
   button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
