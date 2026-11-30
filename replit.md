@@ -48,6 +48,7 @@ Usuários criam contas, consultam disputas compartilhadas, participam com lances
 ## User preferences
 
 - Não usar dados ou atividade de demonstração. A única simulação permitida é o status do pagamento de recargas; Google pode usar uma conta de teste até haver integração.
+- Reutilizar em toda a interface os padrões e tokens visuais globais do app; não criar estilos ou paletas próprias para cada componente.
 
 ## Gotchas
 
