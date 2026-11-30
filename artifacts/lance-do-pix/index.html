@@ -26,7 +26,6 @@ CATÁLOGO (componente: classes > quem desenha)
   Histórico: .rw > paintHist
   Sheet de lance: .sheet .sk .hw .st .sq .fd .cp .nt(#cn, saldo insuficiente) > paintSheet
   Botão: .cta .cta.g
-  Status simulado de pagamento de recarga: .sim (Pix ainda não integrado)
   Modal: dialog .mh .mx .id > #hm #vm #am #ac #bm #lo
   Chip de status: .tg (.w venceu, .l ganhando) > paintAuctions, paintAcct
   Linha de menu: .lk > paintAcct
@@ -1581,42 +1580,6 @@ header .cta {
 }
 
 /* ══════════════════════════════════════════════════════════
-   13. COMPONENTE · Status simulado de pagamento
-   A simulação limita-se às confirmações de pagamento da recarga enquanto o Pix não está integrado.
-   ══════════════════════════════════════════════════════════ */
-
-.sim {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.sim em {
-  margin-right: 4px;
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--mu);
-}
-
-.sim button {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: var(--ln);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.sim button:disabled {
-  opacity: .4;
-  cursor: default;
-}
-
-/* ══════════════════════════════════════════════════════════
    14. COMPONENTE · Modal base
    dialog (bottom sheet), .mh (cabeçalho), .mx (fechar).
    ══════════════════════════════════════════════════════════ */
@@ -1918,13 +1881,6 @@ html:has(dialog[open]) {
   text-transform: uppercase;
 }
 
-.cpm-disclaimer {
-  margin: 12px 0 0;
-  color: var(--mu);
-  font-size: 12px;
-  text-align: center;
-}
-
 #credit-packages .cpm-load-error {
   text-align: center;
 }
@@ -1992,8 +1948,7 @@ html:has(dialog[open]) {
   font-weight: 700;
 }
 
-.sg button[aria-pressed=true],
-.sim button[aria-pressed=true] {
+.sg button[aria-pressed=true] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -2944,14 +2899,11 @@ try {
 <div id="ama">
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
-<p class="nt cpm-disclaimer">Recarga simulada. Nenhum Pix será cobrado.</p>
 </div>
-<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
-<p class="nt" style="text-align:center">Recarga simulada. Nenhuma cobrança, transferência ou confirmação bancária será realizada.</p>
+<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
 <button class="cta g" id="apa" type="button">Voltar aos pacotes</button></div>
 <div id="amc" hidden role="status" style="text-align:center"><span class="ck" id="rk"></span><h3 class="rtl" id="rt"></h3><p class="vs" id="rd"></p><p class="nt" id="rn"></p>
-<button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Escolher outro pacote</button></div>
-<div class="sim" id="amsim" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--ln)"><em>Simulação de status do pagamento</em></div></dialog>
+<button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Escolher outro pacote</button></div></dialog>
 <dialog id="ac" aria-labelledby="act"><div class="mh"><button class="id ac-profile" id="account-profile" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-open-profile"><span class="av" id="acv" aria-hidden="true"></span><span class="ac-profile-copy"><span class="ac-profile-name" id="act"></span><span class="nt" id="acm"></span></span><svg class="ac-profile-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="cd"><div class="ey">Meus créditos</div><div class="bv" id="acb"></div><p class="nt">Créditos para dar lances</p><button class="cta" id="aca" type="button">Adicionar créditos</button></section>
 <button class="lk" id="acl" type="button" aria-haspopup="dialog"><span><b>Meus leilões</b><small id="acs"></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -3608,10 +3560,6 @@ const Server = (() => {
       create: async amount => (await send("createPix", { amount }, "wallet")) === "ok",
       discard: () => send("discardPix", {}, "wallet"),
     },
-    sim: {
-      setPayState: paymentState =>
-        send("setPixState", { paymentState }, "wallet"),
-    },
     subscribe: fn => subscribers.push(fn),
     start: async () => {
       try {
@@ -4205,7 +4153,6 @@ $('vnx').hidden=true;
 /* ═══ 5. CRÉDITOS · ícones e utilitários de tela ═══
    IC (ícones), qr(). */
 const am=$('am');
-const PS=[['paid','Confirmar simulação'],['expired','Expirar simulação'],['failed','Falhar simulação']];
 const IC={
   ok:lucideMarkup('check'),
   x:lucideMarkup('x'),
@@ -4274,7 +4221,7 @@ function paintAm(){
     }
   }
   button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
-  button.textContent=purchase?'Simular recarga de '+packageMoney(purchase.priceCents):creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
+  button.textContent=purchase?'Adicionar '+packageMoney(purchase.priceCents)+' em créditos':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
 }
 async function loadCreditPackages(){
   creditPackagesLoading=true;creditPackagesError=false;paintAm();
@@ -4295,8 +4242,7 @@ function amView(){
   const currentPay=W.pay;
   const P=currentPay?.id===dismissedPaymentId?null:currentPay;
   const s=P?P.state:'amount',res=s!=='amount'&&s!=='pending';
-  $('ama').hidden=s!=='amount';$('amp').hidden=s!=='pending';$('amc').hidden=!res;$('amsim').hidden=s!=='pending';
-  $('amsim').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',PS[i][0]===s));
+  $('ama').hidden=s!=='amount';$('amp').hidden=s!=='pending';$('amc').hidden=!res;
   if(s==='amount')paintAm();
   if(s==='pending'){
     $('apv').textContent=brl(P.amt);
@@ -4307,13 +4253,13 @@ function amView(){
   if(res){
     const ok=s==='paid',k=$('rk');
     k.className='ck'+(ok?'':' n');k.innerHTML=ok?IC.ok:s==='expired'?IC.clock:IC.x;
-    $('rt').textContent=ok?'Recarga simulada confirmada':s==='expired'?'Recarga simulada expirada':'Recarga simulada não confirmada';
-    $('rd').textContent=ok?brl(P.amt+P.bonusAmt)+' em créditos foram adicionados ao saldo simulado'+(P.bonusAmt>0?' (incluindo '+brl(P.bonusAmt)+' de bônus).':'.')+' Nenhum Pix foi cobrado.':s==='expired'?'O tempo da simulação acabou. Nenhum valor foi cobrado.':'A simulação terminou sem adicionar créditos.';
-    $('rn').textContent=ok?'Novo saldo simulado '+brl(W.bal):'';$('rn').hidden=!ok;
-    $('rc').textContent=ok?'Voltar à disputa':'Criar outra simulação';$('rg2').hidden=ok;
+    $('rt').textContent=ok?'Recarga confirmada':s==='expired'?'Recarga expirada':'Recarga não confirmada';
+    $('rd').textContent=ok?brl(P.amt+P.bonusAmt)+' em créditos foram adicionados ao seu saldo'+(P.bonusAmt>0?' (incluindo '+brl(P.bonusAmt)+' de bônus).':'.'):s==='expired'?'O prazo da recarga terminou.':'A recarga não foi concluída.';
+    $('rn').textContent=ok?'Saldo atual '+brl(W.bal):'';$('rn').hidden=!ok;
+    $('rc').textContent=ok?'Voltar à disputa':'Tentar novamente';$('rg2').hidden=ok;
   }
 }
-/* ═══ 7. AÇÕES · recargas com confirmação explicitamente simulada ═══ */
+/* ═══ 7. AÇÕES · recargas ═══ */
 async function gen(){
   const purchase=selectedCreditPackage();
   if(!purchase)return;
@@ -4333,7 +4279,6 @@ function openAm(){
   if(P?.state!=='pending')void loadCreditPackages();
 }
 /* ═══ 8. EVENTOS · modal de créditos ═══ */
-[['paid','Confirmar simulação'],['expired','Expirar simulação'],['failed','Falhar simulação']].forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>Server.sim.setPayState(id);$('amsim').appendChild(b)});
 $('amg').onclick=gen;$('apa').onclick=$('rg2').onclick=amBack;
 $('rc').onclick=async()=>{if(W.pay.state==='paid')am.close();else await amBack()};
 $('amx').onclick=()=>am.close();$('balb').onclick=openAm;
