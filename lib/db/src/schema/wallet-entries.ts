@@ -13,6 +13,17 @@ import {
 import { z } from "zod/v4";
 import { usersTable } from "./users";
 
+export const walletEntryOrigins = [
+  "pix",
+  "bonus",
+  "test",
+  "bid",
+  "refund",
+  "manual",
+  "legacy",
+] as const;
+export type WalletEntryOrigin = (typeof walletEntryOrigins)[number];
+
 export const walletEntriesTable = pgTable(
   "wallet_entries",
   {
@@ -25,6 +36,7 @@ export const walletEntriesTable = pgTable(
     balanceAfterCents: bigint("balance_after_cents", {
       mode: "bigint",
     }).notNull(),
+    origin: text("origin").notNull().default("legacy"),
     refType: text("ref_type").notNull(),
     refId: uuid("ref_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -37,6 +49,10 @@ export const walletEntriesTable = pgTable(
       sql`${table.type} IN ('topup', 'bid', 'refund', 'adjustment')`,
     ),
     check("wallet_entries_amount_nonzero_check", sql`${table.amountCents} <> 0`),
+    check(
+      "wallet_entries_origin_check",
+      sql`${table.origin} IN ('pix', 'bonus', 'test', 'bid', 'refund', 'manual', 'legacy')`,
+    ),
     check(
       "wallet_entries_ref_type_check",
       sql`${table.refType} IN ('credit_topup', 'bid', 'manual')`,

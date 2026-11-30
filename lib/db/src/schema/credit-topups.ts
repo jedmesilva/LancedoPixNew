@@ -22,6 +22,7 @@ export const creditTopupsTable = pgTable(
       .notNull()
       .references(() => usersTable.id),
     amountCents: bigint("amount_cents", { mode: "bigint" }).notNull(),
+    origin: text("origin").notNull().default("legacy"),
     status: text("status").notNull(),
     txid: text("txid").notNull().unique(),
     pixCopyPaste: text("pix_copy_paste").notNull(),
@@ -40,6 +41,10 @@ export const creditTopupsTable = pgTable(
   },
   (table) => [
     check("credit_topups_amount_positive_check", sql`${table.amountCents} > 0`),
+    check(
+      "credit_topups_origin_check",
+      sql`${table.origin} IN ('pix', 'bonus', 'test', 'legacy')`,
+    ),
     check(
       "credit_topups_status_check",
       sql`${table.status} IN ('pending', 'paid', 'expired', 'failed')`,

@@ -141,6 +141,7 @@ export async function closeDisputeAndRefundBids(input: {
           type: "refund",
           amountCents: bid.costCents,
           balanceAfterCents,
+          origin: "refund",
           refType: "manual",
           refId: bid.id,
         });

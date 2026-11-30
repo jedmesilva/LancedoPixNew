@@ -426,6 +426,7 @@ export async function recordAutomationFunding(input: FundingInput) {
       type: "adjustment",
       amountCents,
       balanceAfterCents: newBalance,
+      origin: "manual",
       refType: "manual",
       refId: null,
     });
@@ -784,6 +785,7 @@ export async function runAutomationTick(): Promise<boolean> {
         type: "bid",
         amountCents: -bidCents,
         balanceAfterCents: newBalance,
+        origin: "bid",
         refType: "manual",
         refId: null,
       })

@@ -51,6 +51,7 @@ import {
   ensurePrizeObligation,
   recordBidAllocation,
   recordDisputeCloseAdjustment,
+  recordTopupSettlement,
   releaseUnawardedPrizeReservation,
   updatePrizeCoverage,
 } from "./treasury";
@@ -991,6 +992,7 @@ async function placeBid(userId: string, amount: number): Promise<ActionResult> {
         type: "bid",
         amountCents: -bidValueCents,
         balanceAfterCents: newBalance,
+        origin: "bid",
         refType: "manual",
       })
       .returning();
@@ -1070,6 +1072,7 @@ async function createCreditTopup(
     await transaction.insert(creditTopupsTable).values({
       userId,
       amountCents,
+      origin: "test",
       status: "pending",
       txid,
       pixCopyPaste: "SIMULACAO-SEM-PIX",
@@ -1101,6 +1104,9 @@ async function changeSimulatedTopupState(
     }
 
     if (nextState === "paid") {
+      const origin = topup.origin === "legacy" ? "test" : topup.origin;
+      if (origin !== "test") return "invalid";
+
       const [wallet] = await transaction
         .select()
         .from(walletsTable)
@@ -1120,6 +1126,7 @@ async function changeSimulatedTopupState(
           type: "topup",
           amountCents: topup.amountCents,
           balanceAfterCents: newBalance,
+          origin,
           refType: "credit_topup",
           refId: topup.id,
         })
@@ -1127,12 +1134,19 @@ async function changeSimulatedTopupState(
       await transaction
         .update(creditTopupsTable)
         .set({
+          origin,
           status: "paid",
           paidAt: now,
           walletEntryId: entry.id,
           updatedAt: now,
         })
         .where(eq(creditTopupsTable.id, topup.id));
+      await recordTopupSettlement(transaction, {
+        id: topup.id,
+        userId,
+        amountCents: topup.amountCents,
+        origin,
+      });
       return "ok";
     }
 

@@ -90,11 +90,14 @@ export async function recordTopupSettlement(
     id: string;
     userId: string;
     amountCents: bigint;
-    txid: string;
+    origin: "pix" | "test";
   },
 ) {
-  const simulated = input.txid.startsWith("SIM-");
-  const metadata = { paymentFlow: simulated ? "simulated" : "provider" };
+  const simulated = input.origin === "test";
+  const metadata = {
+    creditOrigin: input.origin,
+    paymentFlow: simulated ? "simulated" : "provider",
+  };
 
   await recordLedgerEntry(transaction, {
     entryType: "cash_receipt",
@@ -388,7 +391,8 @@ export async function backfillTreasuryLedger() {
       SELECT 'cash_receipt', amount_cents, 'credit_topup', id::text,
              'topup:' || id::text || ':cash-receipt',
              user_id, (txid LIKE 'SIM-%'),
-             jsonb_build_object('backfilled', true), COALESCE(paid_at, updated_at)
+             jsonb_build_object('backfilled', true, 'creditOrigin', origin),
+             COALESCE(paid_at, updated_at)
       FROM credit_topups
       WHERE status = 'paid'
       ON CONFLICT (idempotency_key) DO NOTHING
@@ -401,7 +405,8 @@ export async function backfillTreasuryLedger() {
       SELECT 'wallet_credit', amount_cents, 'credit_topup', id::text,
              'topup:' || id::text || ':wallet-credit',
              user_id, (txid LIKE 'SIM-%'),
-             jsonb_build_object('backfilled', true), COALESCE(paid_at, updated_at)
+             jsonb_build_object('backfilled', true, 'creditOrigin', origin),
+             COALESCE(paid_at, updated_at)
       FROM credit_topups
       WHERE status = 'paid'
       ON CONFLICT (idempotency_key) DO NOTHING
