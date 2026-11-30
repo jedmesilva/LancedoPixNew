@@ -1798,19 +1798,27 @@ html:has(dialog[open]) {
   color: var(--mu);
 }
 
-.cpm-sub {
-  margin: 8px 0 0;
+.cpm-head {
+  align-items: flex-start;
 }
 
-.cpm-label {
-  margin-top: 24px;
+.cpm-head-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.cpm-sub {
+  margin: 6px 0 0;
+  padding-top: 0;
+  font-size: 15px;
+  line-height: 1.35;
 }
 
 .cpm-list {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-top: 14px;
+  margin-top: 28px;
 }
 
 .cpm-card {
@@ -2936,9 +2944,8 @@ try {
 <div class="ey" style="margin-top:22px">Seu prêmio</div><div class="pz" id="vv"></div><div class="bn" id="vb" hidden></div><p class="nt" id="vl"></p>
 <button class="cta" id="vok" type="button"></button>
 <button class="cta g" id="vnx" type="button">Ver próxima disputa</button></dialog>
-<dialog id="am" aria-labelledby="amt"><div class="mh"><h2 id="amt">Adicionar créditos</h2><button class="mx" id="amx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="ama"><p class="nt cpm-sub">Adicione créditos para dar lances nos leilões.</p>
-<div class="ey cpm-label">Escolha um pacote de créditos</div>
+<dialog id="am" aria-labelledby="amt"><div class="mh cpm-head"><div class="cpm-head-copy"><h2 id="amt">Adicionar créditos</h2><p class="nt cpm-sub">Adicione créditos para dar lances nos leilões.</p></div><button class="mx" id="amx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="ama">
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
 <p class="nt cpm-foot" id="am-foot" aria-live="polite"></p>
