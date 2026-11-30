@@ -1817,21 +1817,21 @@ html:has(dialog[open]) {
 .cpm-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 28px;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 .cpm-card {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  min-height: 86px;
-  padding: 16px;
-  border: 2px solid var(--ln);
-  border-radius: var(--r-lg);
-  background: var(--sf);
+  min-height: 78px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--ln) 38%, var(--sf));
   color: var(--tx);
   text-align: left;
   transition: background .15s, border-color .15s, transform .1s;
@@ -1847,31 +1847,30 @@ html:has(dialog[open]) {
 }
 
 .cpm-card[aria-checked="true"] {
-  border-color: var(--tx);
-  background: var(--sf);
+  border-color: var(--gr);
+  background: color-mix(in srgb, var(--gr) 7%, var(--sf));
 }
 
 .cpm-radio {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border: 2.5px solid var(--mu);
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--mu);
   border-radius: var(--r-round);
+}
+
+.cpm-radio svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 .cpm-card[aria-checked="true"] .cpm-radio {
-  border-color: var(--tx);
-  background: var(--tx);
-}
-
-.cpm-card[aria-checked="true"] .cpm-radio::after {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--r-round);
-  background: var(--lm);
-  content: "";
+  border-color: var(--gr);
+  background: var(--gr);
+  color: var(--sf);
 }
 
 .cpm-info {
@@ -1881,29 +1880,28 @@ html:has(dialog[open]) {
 
 .cpm-price {
   display: block;
-  font: 800 24px/1.1 var(--font-display);
-  letter-spacing: -.02em;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cpm-paid {
+  flex: none;
+  font: 700 17px/1.2 var(--font-display);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cpm-detail {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--mu);
-  font-size: 14px;
+  font-size: 13px;
 }
 
-.cpm-bonus {
-  flex: none;
-  max-width: 44%;
-  padding: 6px 10px;
-  border-radius: var(--r-pill);
-  background: var(--lm);
-  color: var(--on-lm);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.2;
-  text-align: center;
+.cpm-detail b {
+  color: var(--gt);
+  font-weight: 700;
 }
 
 .cpm-tag {
@@ -1911,21 +1909,19 @@ html:has(dialog[open]) {
   top: -11px;
   right: 16px;
   padding: 3px 11px;
-  border-radius: var(--r-pill);
-  background: var(--tx);
-  color: var(--bg);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.cpm-foot {
-  min-height: 18px;
-  margin: 12px 0 0;
-  text-align: center;
+  border-radius: 6px;
+  background: var(--lm);
+  color: var(--on-lm);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
 }
 
 .cpm-disclaimer {
   margin: 12px 0 0;
+  color: var(--mu);
+  font-size: 12px;
   text-align: center;
 }
 
@@ -2948,7 +2944,7 @@ try {
 <div id="ama">
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
-<p class="nt cpm-foot" id="am-foot" aria-live="polite"></p>
+<p class="nt cpm-disclaimer">Recarga simulada. Nenhum Pix será cobrado.</p>
 </div>
 <div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
 <p class="nt" style="text-align:center">Recarga simulada. Nenhuma cobrança, transferência ou confirmação bancária será realizada.</p>
@@ -4262,20 +4258,23 @@ function paintAm(){
         const tag=document.createElement('span');tag.className='cpm-tag';tag.textContent=item.tag;card.append(tag);
       }
       const radio=document.createElement('span');radio.className='cpm-radio';radio.setAttribute('aria-hidden','true');
+      if(item.id===selectedCreditPackageId)radio.append(lucideElement('check',14));
       const info=document.createElement('span');info.className='cpm-info';
-      const price=document.createElement('span');price.className='cpm-price';price.textContent=packageMoney(item.priceCents);
-      const detail=document.createElement('span');detail.className='cpm-detail';detail.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
-      info.append(price,detail);card.append(radio,info);
+      const total=document.createElement('span');total.className='cpm-price';total.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
+      const detail=document.createElement('span');detail.className='cpm-detail';
       if(item.bonusCents>0){
-        const bonus=document.createElement('span');bonus.className='cpm-bonus';
-        bonus.textContent='+'+packageMoney(item.bonusCents)+' de bônus';card.append(bonus);
+        detail.append(document.createTextNode(packageMoney(item.priceCents)+' + '));
+        const bonus=document.createElement('b');bonus.textContent=packageMoney(item.bonusCents)+' de bônus';detail.append(bonus);
+      }else{
+        detail.textContent='Sem bônus adicional';
       }
+      info.append(total,detail);card.append(radio,info);
+      const paid=document.createElement('span');paid.className='cpm-paid';paid.textContent=packageMoney(item.priceCents);card.append(paid);
       list.append(card);
     }
   }
   button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
-  button.textContent=purchase?'Adicionar '+packageMoney(purchase.priceCents)+' em créditos':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
-  $('am-foot').textContent=purchase?'Você recebe '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos.':'';
+  button.textContent=purchase?'Simular recarga de '+packageMoney(purchase.priceCents):creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
 }
 async function loadCreditPackages(){
   creditPackagesLoading=true;creditPackagesError=false;paintAm();
