@@ -1819,8 +1819,14 @@ html:has(dialog[open]) {
 }
 
 .cpm-card {
+  position: relative;
   width: 100%;
   text-align: left;
+}
+
+.cpm-card[aria-checked="true"] {
+  border: 2px solid var(--gr);
+  background: color-mix(in srgb,var(--lm) 12%,var(--sf));
 }
 
 .cpm-card .tp {
@@ -1832,11 +1838,16 @@ html:has(dialog[open]) {
   min-width: 0;
 }
 
-.cpm-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.cpm-tag {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  background: var(--tx);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .cpm-bonus {
@@ -4166,14 +4177,13 @@ function paintAm(){
       });
       const top=document.createElement('div');top.className='tp';
       const info=document.createElement('div');info.className='cpm-copy';
-      const title=document.createElement('div');title.className='cpm-title';
       const price=document.createElement('strong');price.className='vl';price.textContent=packageMoney(item.priceCents);
-      title.append(price);
+      info.append(price);
       if(item.tag){
-        const tag=document.createElement('span');tag.className='tg';tag.textContent=item.tag;title.append(tag);
+        const tag=document.createElement('span');tag.className='cpm-tag';tag.textContent=item.tag;card.append(tag);
       }
       const detail=document.createElement('small');detail.className='dt';detail.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
-      info.append(title,detail);top.append(info);
+      info.append(detail);top.append(info);
       if(item.bonusCents>0){
         const bonus=document.createElement('span');bonus.className='bn cpm-bonus';
         bonus.textContent='+'+packageMoney(item.bonusCents)+' de bônus';top.append(bonus);
