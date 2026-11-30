@@ -10,6 +10,7 @@ import type { PaymentState } from './paymentState';
 export interface Payment {
   id: string;
   amt: number;
+  bonusAmt: number;
   state: PaymentState;
   left: number;
   expiresAt: number;

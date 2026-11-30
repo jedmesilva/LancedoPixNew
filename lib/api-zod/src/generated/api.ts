@@ -191,6 +191,7 @@ export const GetLanceStateResponse = zod.object({
   "pay": zod.union([zod.object({
   "id": zod.string().uuid(),
   "amt": zod.number(),
+  "bonusAmt": zod.number(),
   "state": zod.enum(['pending', 'paid', 'expired', 'failed']),
   "left": zod.number().int(),
   "expiresAt": zod.number().int(),
@@ -237,6 +238,19 @@ export const GetLanceStateResponse = zod.object({
 
 
 /**
+ * @summary Consultar pacotes de créditos disponíveis
+ */
+export const GetCreditPackagesResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "priceCents": zod.number().int(),
+  "bonusCents": zod.number().int(),
+  "tag": zod.string().nullable(),
+  "sortOrder": zod.number().int()
+})
+export const GetCreditPackagesResponse = zod.array(GetCreditPackagesResponseItem)
+
+
+/**
  * @summary Registrar um lance, uma recarga simulada ou um pedido de resgate
  */
 export const postLanceActionBodyNameMin = 2;
@@ -254,7 +268,8 @@ export const postLanceActionBodyCpfMax = 14;
 
 export const PostLanceActionBody = zod.object({
   "action": zod.enum(['bid', 'createPix', 'discardPix', 'setPixState', 'redeem', 'updateName']),
-  "amount": zod.number().optional(),
+  "amount": zod.number().optional().describe('Valor do lance na ação bid. Para createPix, envie somente packageId.'),
+  "packageId": zod.string().uuid().optional().describe('ID de um pacote ativo. O preço e o bônus são consultados pelo servidor.'),
   "bidId": zod.string().uuid().optional(),
   "paymentState": zod.enum(['pending', 'paid', 'expired', 'failed']).optional(),
   "name": zod.string().min(postLanceActionBodyNameMin).max(postLanceActionBodyNameMax).optional(),
@@ -298,6 +313,7 @@ export const PostLanceActionResponse = zod.object({
   "pay": zod.union([zod.object({
   "id": zod.string().uuid(),
   "amt": zod.number(),
+  "bonusAmt": zod.number(),
   "state": zod.enum(['pending', 'paid', 'expired', 'failed']),
   "left": zod.number().int(),
   "expiresAt": zod.number().int(),

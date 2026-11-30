@@ -24,6 +24,8 @@ export * from "./auth-identities";
 export * from "./auth-tokens";
 export * from "./wallets";
 export * from "./wallet-entries";
+export * from "./credit-packages";
+export * from "./credit-package-bonuses";
 export * from "./credit-topups";
 export * from "./prize-tiers";
 export * from "./treasury-parameters";

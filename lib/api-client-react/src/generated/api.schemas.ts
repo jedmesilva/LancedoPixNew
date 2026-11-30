@@ -96,6 +96,7 @@ export const PaymentState = {
 export interface Payment {
   id: string;
   amt: number;
+  bonusAmt: number;
   state: PaymentState;
   left: number;
   expiresAt: number;
@@ -293,7 +294,10 @@ export const LanceActionKeyType = {
 
 export interface LanceAction {
   action: LanceActionAction;
+  /** Valor do lance na ação bid. Para createPix, envie somente packageId. */
   amount?: number;
+  /** ID de um pacote ativo. O preço e o bônus são consultados pelo servidor. */
+  packageId?: string;
   bidId?: string;
   paymentState?: LanceActionPaymentState;
   /**
@@ -318,6 +322,17 @@ export interface LanceAction {
      */
   cpf?: string;
 }
+
+export interface CreditPackage {
+  id: string;
+  priceCents: number;
+  bonusCents: number;
+  /** @nullable */
+  tag: string | null;
+  sortOrder: number;
+}
+
+export type CreditPackages = CreditPackage[];
 
 export type LanceActionResponseResult = typeof LanceActionResponseResult[keyof typeof LanceActionResponseResult];
 

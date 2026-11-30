@@ -179,6 +179,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LanceState"
+  /lance/credit-packages:
+    get:
+      operationId: getCreditPackages
+      tags: [lance]
+      summary: Consultar pacotes de créditos disponíveis
+      responses:
+        "200":
+          description: Pacotes ativos e seus bônus vinculados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditPackages"
   /lance/actions:
     post:
       operationId: postLanceAction
@@ -269,13 +281,14 @@ components:
       properties:
         id: { type: string, format: uuid }
         amt: { type: number }
+        bonusAmt: { type: number }
         state: { type: string, enum: [pending, paid, expired, failed] }
         left: { type: integer }
         expiresAt: { type: integer }
         credited: { type: boolean }
         seed: { type: integer }
         code: { type: string }
-      required: [id, amt, state, left, expiresAt, credited, seed, code]
+      required: [id, amt, bonusAmt, state, left, expiresAt, credited, seed, code]
     Wallet:
       type: object
       properties:
@@ -373,7 +386,13 @@ components:
         action:
           type: string
           enum: [bid, createPix, discardPix, setPixState, redeem, updateName]
-        amount: { type: number }
+        amount:
+          type: number
+          description: Valor do lance na ação bid. Para createPix, envie somente packageId.
+        packageId:
+          type: string
+          format: uuid
+          description: ID de um pacote ativo. O preço e o bônus são consultados pelo servidor.
         bidId: { type: string, format: uuid }
         paymentState: { type: string, enum: [pending, paid, expired, failed] }
         name: { type: string, minLength: 2, maxLength: 80 }
@@ -382,6 +401,18 @@ components:
         holderName: { type: string, minLength: 5, maxLength: 120 }
         cpf: { type: string, minLength: 11, maxLength: 14 }
       required: [action]
+    CreditPackage:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        priceCents: { type: integer }
+        bonusCents: { type: integer }
+        tag: { type: [string, "null"] }
+        sortOrder: { type: integer }
+      required: [id, priceCents, bonusCents, tag, sortOrder]
+    CreditPackages:
+      type: array
+      items: { $ref: "#/components/schemas/CreditPackage" }
     LanceActionResponse:
       type: object
       properties:

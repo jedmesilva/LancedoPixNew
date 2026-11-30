@@ -1798,6 +1798,137 @@ html:has(dialog[open]) {
   color: var(--mu);
 }
 
+.cpm-sub {
+  margin: 8px 0 0;
+}
+
+.cpm-label {
+  margin-top: 24px;
+}
+
+.cpm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.cpm-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 86px;
+  padding: 16px;
+  border: 2px solid var(--ln);
+  border-radius: var(--r-lg);
+  background: var(--sf);
+  color: var(--tx);
+  text-align: left;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+
+.cpm-card:active {
+  transform: scale(.99);
+}
+
+.cpm-card:focus-visible {
+  outline: 3px solid color-mix(in srgb,var(--gr) 45%,transparent);
+  outline-offset: 2px;
+}
+
+.cpm-card[aria-checked="true"] {
+  border-color: var(--tx);
+  background: color-mix(in srgb,var(--lm) 36%,var(--sf));
+}
+
+.cpm-radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid var(--mu);
+  border-radius: var(--r-round);
+}
+
+.cpm-card[aria-checked="true"] .cpm-radio {
+  border-color: var(--tx);
+  background: var(--tx);
+}
+
+.cpm-card[aria-checked="true"] .cpm-radio::after {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-round);
+  background: var(--lm);
+  content: "";
+}
+
+.cpm-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cpm-price {
+  display: block;
+  font: 800 24px/1.1 var(--font-display);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpm-detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--mu);
+  font-size: 14px;
+}
+
+.cpm-bonus {
+  flex: none;
+  max-width: 44%;
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--lm);
+  color: var(--on-lm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cpm-tag {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  background: var(--tx);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cpm-foot {
+  min-height: 18px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.cpm-disclaimer {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+#credit-packages .cpm-load-error {
+  text-align: center;
+}
+
+#credit-packages .cpm-load-error button {
+  margin-top: 8px;
+}
+
 .rtl {
   margin: 16px 0 0;
   font: 800 26px/1.15 var(--font-display);
@@ -2806,17 +2937,17 @@ try {
 <button class="cta" id="vok" type="button"></button>
 <button class="cta g" id="vnx" type="button">Ver próxima disputa</button></dialog>
 <dialog id="am" aria-labelledby="amt"><div class="mh"><h2 id="amt">Adicionar créditos</h2><button class="mx" id="amx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="ama"><p class="nt" style="padding-top:2px">Saldo atual <b id="amb" style="color:var(--tx)"></b></p>
-<div class="ey" style="margin-top:20px">Quanto você quer adicionar?</div>
-<label class="fld"><span>R$</span><input id="amv" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor a adicionar, em reais"></label>
-<div class="ey" style="margin-top:18px">Sugestões</div><div class="sg" id="sg"></div>
-<button class="cta" id="amg" type="button"></button>
-<p class="nt" style="text-align:center">A integração Pix ainda não está ativa. Esta confirmação é simulada e não envia nem cobra um Pix.</p></div>
-<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor da recarga simulada</div><div class="bv" id="apv" style="margin-top:6px"></div><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
+<div id="ama"><p class="nt cpm-sub">Adicione créditos para dar lances nos leilões.</p>
+<div class="ey cpm-label">Escolha um pacote de créditos</div>
+<div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
+<button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
+<p class="nt cpm-foot" id="am-foot" aria-live="polite"></p>
+<p class="nt cpm-disclaimer">A integração Pix ainda não está ativa. Esta confirmação é simulada e não envia nem cobra um Pix.</p></div>
+<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
 <p class="nt" style="text-align:center">Recarga simulada. Nenhuma cobrança, transferência ou confirmação bancária será realizada.</p>
-<button class="cta g" id="apa" type="button">Alterar valor</button></div>
+<button class="cta g" id="apa" type="button">Voltar aos pacotes</button></div>
 <div id="amc" hidden role="status" style="text-align:center"><span class="ck" id="rk"></span><h3 class="rtl" id="rt"></h3><p class="vs" id="rd"></p><p class="nt" id="rn"></p>
-<button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Alterar valor</button></div>
+<button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Escolher outro pacote</button></div>
 <div class="sim" id="amsim" style="margin-top:22px;padding-top:16px;border-top:1px dashed var(--ln)"><em>Simulação de status do pagamento</em></div></dialog>
 <dialog id="ac" aria-labelledby="act"><div class="mh"><button class="id ac-profile" id="account-profile" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-open-profile"><span class="av" id="acv" aria-hidden="true"></span><span class="ac-profile-copy"><span class="ac-profile-name" id="act"></span><span class="nt" id="acm"></span></span><svg class="ac-profile-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="cd"><div class="ey">Meus créditos</div><div class="bv" id="acb"></div><p class="nt">Créditos para dar lances</p><button class="cta" id="aca" type="button">Adicionar créditos</button></section>
@@ -2896,6 +3027,7 @@ try {
 import {
   changePassword,
   createGoogleTestAccount,
+  getCreditPackages,
   getLanceState,
   postLanceAction,
   signIn,
@@ -4068,23 +4200,87 @@ $('vok').onclick=()=>{const bidId=activeVictoryBidId;vm.close();if(bidId)openRed
 $('vnx').hidden=true;
 [hm,vm,ac,ep,bm].forEach(d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 /* ═══ 5. CRÉDITOS · ícones e utilitários de tela ═══
-   SUG, DEF (valor inicial do modal), IC (ícones), num, clean, qr(). */
-const SUG=[20,50,100,200],DEF=30,dv=()=>DEF.toFixed(2).replace('.',','),am=$('am');$('amv').value=dv();
+   IC (ícones), qr(). */
+const am=$('am');
 const PS=[['paid','Confirmar simulação'],['expired','Expirar simulação'],['failed','Falhar simulação']];
 const IC={
   ok:lucideMarkup('check'),
   x:lucideMarkup('x'),
   clock:lucideMarkup('clock')
 };
-const num=s=>{const n=parseFloat(String(s).replace(',','.'));return isNaN(n)?0:r2(n)};
-const clean=s=>{s=s.replace(/[.]/g,',').replace(/[^0-9,]/g,'');const i=s.indexOf(',');const a=(i<0?s:s.slice(0,i)).replace(/^0+(?=[0-9])/,'').slice(0,7);return i<0?a:a+','+s.slice(i+1).replace(/,/g,'').slice(0,2)};
 /* ═══ 6. COMPONENTES · render de créditos ═══
    paintBal, paintAm, paintTimer, amView. */
-function paintBal(){$('bal').textContent=brl(W.bal);$('amb').textContent=brl(W.bal);$('balb').setAttribute('aria-label','Saldo '+brl(W.bal)+'. Adicionar créditos')}
+function paintBal(){$('bal').textContent=brl(W.bal);$('balb').setAttribute('aria-label','Saldo '+brl(W.bal)+'. Adicionar créditos')}
+let creditPackages=[];
+let selectedCreditPackageId=null;
+let creditPackagesLoading=false;
+let creditPackagesError=false;
+function packageMoney(cents){return (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:2})}
+function selectedCreditPackage(){return creditPackages.find(p=>p.id===selectedCreditPackageId)||null}
 function paintAm(){
-  const v=num($('amv').value),g=$('amg');
-  $('sg').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',v===SUG[i]));
-  g.disabled=!(v>0);g.textContent=v>0?'Criar recarga simulada de '+brl(v):'Informe um valor';
+  const list=$('credit-packages'),button=$('amg'),purchase=selectedCreditPackage();
+  list.replaceChildren();
+  if(creditPackagesLoading){
+    const message=document.createElement('p');
+    message.className='nt';message.setAttribute('role','status');message.textContent='Carregando pacotes...';
+    list.append(message);
+  }else if(creditPackagesError){
+    const message=document.createElement('div');
+    message.className='nt cpm-load-error';message.setAttribute('role','alert');
+    const text=document.createElement('p');text.textContent='Não foi possível carregar os pacotes. Tente novamente.';
+    const retry=document.createElement('button');retry.type='button';retry.className='tb';retry.textContent='Tentar novamente';retry.addEventListener('click',loadCreditPackages);
+    message.append(text,retry);list.append(message);
+  }else if(!creditPackages.length){
+    const message=document.createElement('p');
+    message.className='nt';message.setAttribute('role','status');message.textContent='Nenhum pacote de créditos está disponível no momento.';
+    list.append(message);
+  }else{
+    for(const item of creditPackages){
+      const card=document.createElement('button');
+      card.type='button';card.role='radio';card.className='cpm-card';
+      card.setAttribute('aria-checked',String(item.id===selectedCreditPackageId));
+      card.tabIndex=item.id===selectedCreditPackageId?0:-1;
+      card.addEventListener('click',()=>{selectedCreditPackageId=item.id;paintAm()});
+      card.addEventListener('keydown',event=>{
+        if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+        event.preventDefault();
+        const index=creditPackages.findIndex(packageItem=>packageItem.id===item.id);
+        const next=(index+(event.key==='ArrowDown'?1:-1)+creditPackages.length)%creditPackages.length;
+        selectedCreditPackageId=creditPackages[next].id;
+        paintAm();
+        list.querySelectorAll('[role="radio"]')[next]?.focus();
+      });
+      if(item.tag){
+        const tag=document.createElement('span');tag.className='cpm-tag';tag.textContent=item.tag;card.append(tag);
+      }
+      const radio=document.createElement('span');radio.className='cpm-radio';radio.setAttribute('aria-hidden','true');
+      const info=document.createElement('span');info.className='cpm-info';
+      const price=document.createElement('span');price.className='cpm-price';price.textContent=packageMoney(item.priceCents);
+      const detail=document.createElement('span');detail.className='cpm-detail';detail.textContent=packageMoney(item.priceCents+item.bonusCents)+' em créditos';
+      info.append(price,detail);card.append(radio,info);
+      if(item.bonusCents>0){
+        const bonus=document.createElement('span');bonus.className='cpm-bonus';
+        bonus.textContent='+'+packageMoney(item.bonusCents)+' de bônus';card.append(bonus);
+      }
+      list.append(card);
+    }
+  }
+  button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
+  button.textContent=purchase?'Pagar '+packageMoney(purchase.priceCents)+' com Pix':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
+  $('am-foot').textContent=purchase?'Você recebe '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos.':'';
+}
+async function loadCreditPackages(){
+  creditPackagesLoading=true;creditPackagesError=false;paintAm();
+  try{
+    const packages=await getCreditPackages({cache:'no-store'});
+    if(!Array.isArray(packages))throw new Error('Resposta inválida ao consultar pacotes de créditos.');
+    creditPackages=packages;
+    if(!creditPackages.some(item=>item.id===selectedCreditPackageId))selectedCreditPackageId=creditPackages[0]?.id??null;
+  }catch(error){
+    creditPackagesError=true;reportError(error);
+  }finally{
+    creditPackagesLoading=false;paintAm();
+  }
 }
 function paintTimer(){$('apt').textContent='Expira em '+mmss(W.pay.left)}
 let dismissedPaymentId=null;
@@ -4094,35 +4290,45 @@ function amView(){
   const s=P?P.state:'amount',res=s!=='amount'&&s!=='pending';
   $('ama').hidden=s!=='amount';$('amp').hidden=s!=='pending';$('amc').hidden=!res;$('amsim').hidden=s!=='pending';
   $('amsim').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',PS[i][0]===s));
-  $('amb').textContent=brl(W.bal);
-  if(s==='pending'){$('apv').textContent=brl(P.amt);paintTimer()}
+  if(s==='amount')paintAm();
+  if(s==='pending'){
+    $('apv').textContent=brl(P.amt);
+    $('apbonus').hidden=!(P.bonusAmt>0);
+    $('apbonus').textContent=P.bonusAmt>0?'Você receberá '+brl(P.amt+P.bonusAmt)+' em créditos, incluindo '+brl(P.bonusAmt)+' de bônus.':'Você receberá '+brl(P.amt)+' em créditos.';
+    paintTimer();
+  }
   if(res){
     const ok=s==='paid',k=$('rk');
     k.className='ck'+(ok?'':' n');k.innerHTML=ok?IC.ok:s==='expired'?IC.clock:IC.x;
     $('rt').textContent=ok?'Recarga simulada confirmada':s==='expired'?'Recarga simulada expirada':'Recarga simulada não confirmada';
-    $('rd').textContent=ok?brl(P.amt)+' foram adicionados ao saldo simulado. Nenhum Pix foi cobrado.':s==='expired'?'O tempo da simulação acabou. Nenhum valor foi cobrado.':'A simulação terminou sem adicionar créditos.';
+    $('rd').textContent=ok?brl(P.amt+P.bonusAmt)+' em créditos foram adicionados ao saldo simulado'+(P.bonusAmt>0?' (incluindo '+brl(P.bonusAmt)+' de bônus).':'.')+' Nenhum Pix foi cobrado.':s==='expired'?'O tempo da simulação acabou. Nenhum valor foi cobrado.':'A simulação terminou sem adicionar créditos.';
     $('rn').textContent=ok?'Novo saldo simulado '+brl(W.bal):'';$('rn').hidden=!ok;
     $('rc').textContent=ok?'Voltar à disputa':'Criar outra simulação';$('rg2').hidden=ok;
   }
 }
 /* ═══ 7. AÇÕES · recargas com confirmação explicitamente simulada ═══ */
-async function gen(){if(await Server.pix.create(num($('amv').value)))amView()}
-async function amBack(){await Server.pix.discard();amView();paintAm()}
+async function gen(){
+  const purchase=selectedCreditPackage();
+  if(!purchase)return;
+  if(await Server.pix.create(purchase.id))amView();
+}
+async function amBack(){
+  await Server.pix.discard();
+  dismissedPaymentId=W.pay?.id??null;
+  amView();
+  await loadCreditPackages();
+}
 function openAm(){
   const P=W.pay;
   if(P?.state==='pending')dismissedPaymentId=null;
-  else{dismissedPaymentId=P?.id??null;if(P?.state==='paid')$('amv').value=dv()}
-  amView();paintAm();am.showModal();
+  else dismissedPaymentId=P?.id??null;
+  amView();am.showModal();
+  if(P?.state!=='pending')void loadCreditPackages();
 }
 /* ═══ 8. EVENTOS · modal de créditos ═══ */
-SUG.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent='R$ '+v;b.onclick=()=>{$('amv').value=v.toFixed(2).replace('.',',');paintAm()};$('sg').appendChild(b)});
 [['paid','Confirmar simulação'],['expired','Expirar simulação'],['failed','Falhar simulação']].forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>Server.sim.setPayState(id);$('amsim').appendChild(b)});
-$('amv').addEventListener('input',e=>{const c=clean(e.target.value);if(c!==e.target.value)e.target.value=c;paintAm()});
-$('amv').addEventListener('change',e=>{const v=num(e.target.value);e.target.value=v>0?v.toFixed(2).replace('.',','):'';paintAm()});
-$('amv').addEventListener('keydown',e=>{if(e.key==='Enter')gen()});
-$('amv').addEventListener('focus',e=>{const i=e.target;setTimeout(()=>i.select(),0)});
 $('amg').onclick=gen;$('apa').onclick=$('rg2').onclick=amBack;
-$('rc').onclick=async()=>{if(W.pay.state==='paid')am.close();else{await Server.pix.discard();await gen()}};
+$('rc').onclick=async()=>{if(W.pay.state==='paid')am.close();else await amBack()};
 $('amx').onclick=()=>am.close();$('balb').onclick=openAm;
 am.addEventListener('click',e=>{const r=am.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)am.close()});
 /* ═══ 9. CONTA · avatar, modal de conta, meus leilões e sessão ═══

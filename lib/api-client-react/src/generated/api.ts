@@ -22,6 +22,7 @@ import type {
 import type {
   ApiError,
   AuthSession,
+  CreditPackages,
   HealthStatus,
   LanceAction,
   LanceActionResponse,
@@ -779,6 +780,83 @@ export function useGetLanceState<TData = Awaited<ReturnType<typeof getLanceState
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetLanceStateQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCreditPackagesUrl = () => {
+
+
+
+
+  return `/api/lance/credit-packages`
+}
+
+/**
+ * @summary Consultar pacotes de créditos disponíveis
+ */
+export const getCreditPackages = async ( options?: Parameters<typeof customFetch>[1]): Promise<CreditPackages> => {
+
+  return customFetch<CreditPackages>(getGetCreditPackagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCreditPackagesQueryKey = () => {
+    return [
+    `/api/lance/credit-packages`
+    ] as const;
+    }
+
+
+export const getGetCreditPackagesQueryOptions = <TData = Awaited<ReturnType<typeof getCreditPackages>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCreditPackages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCreditPackagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCreditPackages>>> = ({ signal }) => getCreditPackages({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCreditPackages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCreditPackagesQueryResult = NonNullable<Awaited<ReturnType<typeof getCreditPackages>>>
+export type GetCreditPackagesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Consultar pacotes de créditos disponíveis
+ */
+
+export function useGetCreditPackages<TData = Awaited<ReturnType<typeof getCreditPackages>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCreditPackages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCreditPackagesQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

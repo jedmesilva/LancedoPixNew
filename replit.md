@@ -35,6 +35,7 @@ Aplicação web de disputas por prêmios com usuários, lances, saldos e ativida
 ## Architecture decisions
 
 - Usuários e atividade compartilhada são persistidos no PostgreSQL; a interface não inventa lances ou saldos.
+- Recargas consultam pacotes ativos no banco. A compra envia apenas o ID do pacote; preço e bônus são gravados como snapshot, e o bônus aumenta créditos sem contar como dinheiro recebido.
 - O client consumidor e o painel administrativo permanecem separados; endpoints de administração ficam no namespace `/api/admin`.
 - O bot oficial, quando habilitado, deve aparecer identificado no site e só pode usar caixa realmente recebida dentro dos limites operacionais configurados.
 - Recargas exibem uma confirmação explicitamente simulada até a integração Pix.

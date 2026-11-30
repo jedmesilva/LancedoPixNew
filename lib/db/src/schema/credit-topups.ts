@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
+import { creditPackagesTable } from "./credit-packages";
 import { usersTable } from "./users";
 import { walletEntriesTable } from "./wallet-entries";
 
@@ -21,7 +22,13 @@ export const creditTopupsTable = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => usersTable.id),
+    packageId: uuid("package_id").references(() => creditPackagesTable.id, {
+      onDelete: "restrict",
+    }),
     amountCents: bigint("amount_cents", { mode: "bigint" }).notNull(),
+    bonusCents: bigint("bonus_cents", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
     origin: text("origin").notNull().default("legacy"),
     status: text("status").notNull(),
     txid: text("txid").notNull().unique(),
@@ -41,6 +48,10 @@ export const creditTopupsTable = pgTable(
   },
   (table) => [
     check("credit_topups_amount_positive_check", sql`${table.amountCents} > 0`),
+    check(
+      "credit_topups_bonus_nonnegative_check",
+      sql`${table.bonusCents} >= 0`,
+    ),
     check(
       "credit_topups_origin_check",
       sql`${table.origin} IN ('pix', 'bonus', 'test', 'legacy')`,

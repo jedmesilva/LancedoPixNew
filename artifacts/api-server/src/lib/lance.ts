@@ -24,6 +24,8 @@ import {
 import {
   bidsTable,
   bonusesTable,
+  creditPackageBonusesTable,
+  creditPackagesTable,
   creditTopupsTable,
   db,
   disputesTable,
@@ -38,6 +40,7 @@ import {
 } from "@workspace/db";
 import { logger } from "./logger";
 import type { CurrentUser } from "./auth";
+import { calculateCreditPackageGrantCents } from "./credit-package-pricing";
 import {
   DISPUTE_COUNTDOWN_SECONDS,
   getDisputeCountdownDeadline,
@@ -742,6 +745,7 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     payment = {
       id: topup.id,
       amt: centsToMoney(topup.amountCents),
+      bonusAmt: centsToMoney(topup.bonusCents),
       state: topup.status as PaymentState,
       left:
         topup.status === "pending"
@@ -1047,17 +1051,37 @@ async function placeBid(userId: string, amount: number): Promise<ActionResult> {
 
 async function createCreditTopup(
   userId: string,
-  amount: number,
+  packageId: string,
 ): Promise<ActionResult> {
-  if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT_CENTS / 100) {
-    return "invalid";
-  }
-  const amountCents = BigInt(Math.round(amount * 100));
-  if (amountCents <= 0n || amountCents > BigInt(MAX_AMOUNT_CENTS)) {
-    return "invalid";
-  }
-
   return db.transaction(async (transaction) => {
+    const [selectedPackage] = await transaction
+      .select({
+        id: creditPackagesTable.id,
+        priceCents: creditPackagesTable.priceCents,
+        bonusCents: creditPackageBonusesTable.amountCents,
+      })
+      .from(creditPackagesTable)
+      .leftJoin(
+        creditPackageBonusesTable,
+        eq(creditPackageBonusesTable.packageId, creditPackagesTable.id),
+      )
+      .where(
+        and(
+          eq(creditPackagesTable.id, packageId),
+          eq(creditPackagesTable.active, true),
+        ),
+      )
+      .limit(1);
+    if (!selectedPackage) return "invalid";
+
+    const bonusCents = selectedPackage.bonusCents ?? 0n;
+    if (
+      calculateCreditPackageGrantCents(selectedPackage.priceCents, bonusCents) >
+      BigInt(MAX_AMOUNT_CENTS)
+    ) {
+      return "invalid";
+    }
+
     const active = await getLatestActiveTopup(transaction, userId);
     const now = new Date();
     if (active && active.expiresAt > now) return "exists";
@@ -1071,7 +1095,9 @@ async function createCreditTopup(
     const txid = `SIM-${randomUUID()}`;
     await transaction.insert(creditTopupsTable).values({
       userId,
-      amountCents,
+      packageId: selectedPackage.id,
+      amountCents: selectedPackage.priceCents,
+      bonusCents,
       origin: "test",
       status: "pending",
       txid,
@@ -1114,7 +1140,11 @@ async function changeSimulatedTopupState(
         .limit(1)
         .for("update");
       if (!wallet) return "invalid";
-      const newBalance = wallet.balanceCents + topup.amountCents;
+      const creditsGranted = calculateCreditPackageGrantCents(
+        topup.amountCents,
+        topup.bonusCents,
+      );
+      const newBalance = wallet.balanceCents + creditsGranted;
       await transaction
         .update(walletsTable)
         .set({ balanceCents: newBalance, updatedAt: now })
@@ -1124,7 +1154,7 @@ async function changeSimulatedTopupState(
         .values({
           userId,
           type: "topup",
-          amountCents: topup.amountCents,
+          amountCents: creditsGranted,
           balanceAfterCents: newBalance,
           origin,
           refType: "credit_topup",
@@ -1145,6 +1175,7 @@ async function changeSimulatedTopupState(
         id: topup.id,
         userId,
         amountCents: topup.amountCents,
+        bonusCents: topup.bonusCents,
         origin,
       });
       return "ok";
@@ -1252,8 +1283,8 @@ async function applyAction(
         ? placeBid(user.id, action.amount)
         : "invalid";
     case "createPix":
-      return user && action.amount !== undefined
-        ? createCreditTopup(user.id, action.amount)
+      return user && action.packageId
+        ? createCreditTopup(user.id, action.packageId)
         : "invalid";
     case "discardPix":
       return user ? discardPendingTopup(user.id) : "invalid";

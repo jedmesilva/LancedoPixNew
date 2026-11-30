@@ -5,6 +5,7 @@ import {
   disputesTable,
   treasuryLedgerEntriesTable,
 } from "@workspace/db";
+import { calculateCreditPackageGrantCents } from "./credit-package-pricing";
 import {
   calculateTreasuryCashPosition,
   type TreasuryCashPosition,
@@ -90,13 +91,19 @@ export async function recordTopupSettlement(
     id: string;
     userId: string;
     amountCents: bigint;
+    bonusCents: bigint;
     origin: "pix" | "test";
   },
 ) {
   const simulated = input.origin === "test";
+  const creditsGranted = calculateCreditPackageGrantCents(
+    input.amountCents,
+    input.bonusCents,
+  );
   const metadata = {
     creditOrigin: input.origin,
     paymentFlow: simulated ? "simulated" : "provider",
+    bonusCents: input.bonusCents.toString(),
   };
 
   await recordLedgerEntry(transaction, {
@@ -111,7 +118,7 @@ export async function recordTopupSettlement(
   });
   await recordLedgerEntry(transaction, {
     entryType: "wallet_credit",
-    amountCents: input.amountCents,
+    amountCents: creditsGranted,
     sourceType: "credit_topup",
     sourceId: input.id,
     idempotencyKey: `topup:${input.id}:wallet-credit`,
@@ -402,10 +409,14 @@ export async function backfillTreasuryLedger() {
       INSERT INTO treasury_ledger_entries
         (entry_type, amount_cents, source_type, source_id, idempotency_key,
          user_id, simulated, metadata, created_at)
-      SELECT 'wallet_credit', amount_cents, 'credit_topup', id::text,
+      SELECT 'wallet_credit', amount_cents + bonus_cents, 'credit_topup', id::text,
              'topup:' || id::text || ':wallet-credit',
              user_id, (txid LIKE 'SIM-%'),
-             jsonb_build_object('backfilled', true, 'creditOrigin', origin),
+              jsonb_build_object(
+                'backfilled', true,
+                'creditOrigin', origin,
+                'bonusCents', bonus_cents::text
+              ),
              COALESCE(paid_at, updated_at)
       FROM credit_topups
       WHERE status = 'paid'

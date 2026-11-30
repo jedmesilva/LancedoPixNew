@@ -17,6 +17,8 @@ export * from './bid';
 export * from './bidRedemptionStatus';
 export * from './bidRes';
 export * from './bidStatus';
+export * from './creditPackage';
+export * from './creditPackages';
 export * from './healthStatus';
 export * from './historyEntry';
 export * from './lanceAction';
