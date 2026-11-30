@@ -2949,7 +2949,7 @@ try {
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
 <p class="nt cpm-foot" id="am-foot" aria-live="polite"></p>
-<p class="nt cpm-disclaimer">A integração Pix ainda não está ativa. Esta confirmação é simulada e não envia nem cobra um Pix.</p></div>
+</div>
 <div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação simulada</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
 <p class="nt" style="text-align:center">Recarga simulada. Nenhuma cobrança, transferência ou confirmação bancária será realizada.</p>
 <button class="cta g" id="apa" type="button">Voltar aos pacotes</button></div>
@@ -4273,7 +4273,7 @@ function paintAm(){
     }
   }
   button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
-  button.textContent=purchase?'Pagar '+packageMoney(purchase.priceCents)+' com Pix':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
+  button.textContent=purchase?'Adicionar '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
   $('am-foot').textContent=purchase?'Você recebe '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos.':'';
 }
 async function loadCreditPackages(){
