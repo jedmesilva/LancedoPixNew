@@ -4224,6 +4224,7 @@ let creditPackagesLoading=false;
 let creditPackagesError=false;
 function packageMoney(cents){return (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:2})}
 function selectedCreditPackage(){return creditPackages.find(p=>p.id===selectedCreditPackageId)||null}
+function defaultCreditPackage(){return creditPackages.find(item=>item.tag?.trim().toLowerCase()==='mais popular')??creditPackages[0]??null}
 function paintAm(){
   const list=$('credit-packages'),button=$('amg'),purchase=selectedCreditPackage();
   list.replaceChildren();
@@ -4282,7 +4283,7 @@ async function loadCreditPackages(){
     const packages=await getCreditPackages({cache:'no-store'});
     if(!Array.isArray(packages))throw new Error('Resposta inválida ao consultar pacotes de créditos.');
     creditPackages=packages;
-    if(!creditPackages.some(item=>item.id===selectedCreditPackageId))selectedCreditPackageId=creditPackages[0]?.id??null;
+    if(!creditPackages.some(item=>item.id===selectedCreditPackageId))selectedCreditPackageId=defaultCreditPackage()?.id??null;
   }catch(error){
     creditPackagesError=true;reportError(error);
   }finally{
