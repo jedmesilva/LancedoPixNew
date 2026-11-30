@@ -4274,7 +4274,7 @@ function paintAm(){
     }
   }
   button.disabled=creditPackagesLoading||Boolean(creditPackagesError)||!purchase;
-  button.textContent=purchase?'Adicionar '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
+  button.textContent=purchase?'Adicionar '+packageMoney(purchase.priceCents)+' em créditos':creditPackagesLoading?'Carregando pacotes...':'Escolha um pacote';
   $('am-foot').textContent=purchase?'Você recebe '+packageMoney(purchase.priceCents+purchase.bonusCents)+' em créditos.':'';
 }
 async function loadCreditPackages(){
