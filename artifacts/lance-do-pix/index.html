@@ -1974,6 +1974,13 @@ html:has(dialog[open]) {
   height: 100%;
 }
 
+.qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .bd {
   display: inline-flex;
   align-items: center;
@@ -2899,9 +2906,16 @@ try {
 <div id="ama">
 <div class="cpm-list" id="credit-packages" role="radiogroup" aria-label="Pacotes de créditos" aria-live="polite"><p class="nt" role="status">Carregando pacotes...</p></div>
 <button class="cta" id="amg" type="button" disabled>Carregando pacotes...</button>
+<p class="er" id="credit-payment-error" role="alert" hidden></p>
 </div>
-<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p></div>
-<button class="cta g" id="apa" type="button">Voltar aos pacotes</button></div>
+<div id="amp" hidden><div style="text-align:center"><div class="ey" style="margin-top:4px">Valor do pacote</div><div class="bv" id="apv" style="margin-top:6px"></div><p class="nt" id="apbonus" hidden></p><div style="margin-top:12px"><span class="bd">Aguardando confirmação</span></div><p class="nt" id="apt" role="timer" style="padding-top:8px"></p>
+<div class="qr" id="apqr" hidden><img id="apqrimg" alt="QR Code Pix para pagamento"></div>
+<p class="nt" id="apwait" role="status" style="padding-top:10px">Preparando o código Pix...</p>
+<div class="cc" id="apcc" hidden><input id="appix" type="text" readonly aria-label="Código Pix copia e cola"><button class="cpy" id="apcopybtn" type="button">Copiar</button></div>
+<button class="cta" id="apretry" type="button" hidden>Gerar código Pix novamente</button>
+<p class="nt" id="apcopystatus" role="status" hidden></p><p class="er" id="aperror" role="alert" hidden></p>
+</div>
+<button class="cta g" id="apa" type="button">Cancelar Pix e voltar</button></div>
 <div id="amc" hidden role="status" style="text-align:center"><span class="ck" id="rk"></span><h3 class="rtl" id="rt"></h3><p class="vs" id="rd"></p><p class="nt" id="rn"></p>
 <button class="cta" id="rc" type="button"></button><button class="cta g" id="rg2" type="button">Escolher outro pacote</button></div></dialog>
 <dialog id="ac" aria-labelledby="act"><div class="mh"><button class="id ac-profile" id="account-profile" type="button" aria-haspopup="dialog" aria-controls="ep" data-testid="button-open-profile"><span class="av" id="acv" aria-hidden="true"></span><span class="ac-profile-copy"><span class="ac-profile-name" id="act"></span><span class="nt" id="acm"></span></span><svg class="ac-profile-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="mx" id="acx" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -3118,6 +3132,7 @@ const Server = (() => {
   let serverClockOffset = 0;
   let latestServerTime = 0;
   let localClockTimer = null;
+  let paymentPollTimer = null;
   let refreshInFlight = false;
   let refreshQueued = false;
   let latestRevision = 0;
@@ -3176,6 +3191,7 @@ const Server = (() => {
     Object.assign(W, value.wallet);
     Object.assign(U, value.user);
     syncTimers();
+    syncPaymentPolling();
   };
   const reportError = error => {
     console.error("Lance do Pix API error", error);
@@ -3185,6 +3201,21 @@ const Server = (() => {
       notice.hidden = false;
     }
   };
+
+  function syncPaymentPolling() {
+    if (W.pay?.state === "pending") {
+      if (!paymentPollTimer) {
+        paymentPollTimer = setInterval(() => {
+          refresh().catch(reportError);
+        }, 10_000);
+      }
+      return;
+    }
+    if (paymentPollTimer) {
+      clearInterval(paymentPollTimer);
+      paymentPollTimer = null;
+    }
+  }
 
   function applySnapshot(value, requestedAt, receivedAt, initial = false) {
     const key = stableKey(value);
@@ -3557,7 +3588,7 @@ const Server = (() => {
         authCall(() => signUp({ name, email, password })),
     },
     pix: {
-      create: async amount => (await send("createPix", { amount }, "wallet")) === "ok",
+      create: async packageId => send("createPix", { packageId }, "wallet"),
       discard: () => send("discardPix", {}, "wallet"),
     },
     subscribe: fn => subscribers.push(fn),
@@ -4249,6 +4280,14 @@ function amView(){
     $('apbonus').hidden=!(P.bonusAmt>0);
     $('apbonus').textContent=P.bonusAmt>0?'Você receberá '+brl(P.amt+P.bonusAmt)+' em créditos, incluindo '+brl(P.bonusAmt)+' de bônus.':'Você receberá '+brl(P.amt)+' em créditos.';
     paintTimer();
+    const hasPixCode=Boolean(P.pixCopyPaste);
+    const hasQr=Boolean(P.pixQrCodeBase64);
+    $('apqr').hidden=!hasQr;
+    $('apqrimg').src=hasQr?'data:image/png;base64,'+P.pixQrCodeBase64:'';
+    $('apcc').hidden=!hasPixCode;
+    $('appix').value=P.pixCopyPaste||'';
+    $('apwait').hidden=hasPixCode;
+    $('apretry').hidden=hasPixCode;
   }
   if(res){
     const ok=s==='paid',k=$('rk');
@@ -4263,13 +4302,62 @@ function amView(){
 async function gen(){
   const purchase=selectedCreditPackage();
   if(!purchase)return;
-  if(await Server.pix.create(purchase.id))amView();
+  $('credit-payment-error').hidden=true;
+  $('aperror').hidden=true;
+  $('apcopystatus').hidden=true;
+  const button=$('amg');
+  button.disabled=true;
+  button.textContent='Gerando Pix...';
+  try{
+    const result=await Server.pix.create(purchase.id);
+    if(result==='ok'){amView();return}
+    const message=result==='payment-error'?'Não foi possível gerar o Pix. Tente novamente em instantes.':'Não foi possível iniciar essa recarga. Confira o pacote e tente novamente.';
+    if(W.pay?.state==='pending'){
+      $('aperror').textContent=message;
+      $('aperror').hidden=false;
+      $('apretry').hidden=false;
+      amView();
+    }else{
+      $('credit-payment-error').textContent=message;
+      $('credit-payment-error').hidden=false;
+    }
+  }finally{
+    button.disabled=false;
+    button.textContent='Adicionar '+packageMoney(purchase.priceCents)+' em créditos';
+  }
 }
 async function amBack(){
-  await Server.pix.discard();
+  const result=await Server.pix.discard();
+  if(result!=='ok'&&result!=='not-found'){
+    $('aperror').textContent='Não foi possível cancelar a cobrança Pix. O código continua válido; tente novamente em instantes.';
+    $('aperror').hidden=false;
+    return;
+  }
+  if(W.pay?.state==='paid'){
+    dismissedPaymentId=null;
+    amView();
+    return;
+  }
   dismissedPaymentId=W.pay?.id??null;
   amView();
   await loadCreditPackages();
+}
+async function copyPixCode(){
+  const code=W.pay?.pixCopyPaste;
+  if(!code)return;
+  const status=$('apcopystatus');
+  try{
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(code);
+    else{
+      $('appix').focus();$('appix').select();
+      if(!document.execCommand('copy'))throw new Error('copy-failed');
+    }
+    status.textContent='Código Pix copiado.';
+  }catch{
+    $('appix').focus();$('appix').select();
+    status.textContent='Selecione o código acima e copie manualmente.';
+  }
+  status.hidden=false;
 }
 function openAm(){
   const P=W.pay;
@@ -4280,6 +4368,8 @@ function openAm(){
 }
 /* ═══ 8. EVENTOS · modal de créditos ═══ */
 $('amg').onclick=gen;$('apa').onclick=$('rg2').onclick=amBack;
+$('apcopybtn').onclick=copyPixCode;
+$('apretry').onclick=gen;
 $('rc').onclick=async()=>{if(W.pay.state==='paid')am.close();else await amBack()};
 $('amx').onclick=()=>am.close();$('balb').onclick=openAm;
 am.addEventListener('click',e=>{const r=am.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)am.close()});

@@ -17,4 +17,8 @@ export interface Payment {
   credited: boolean;
   seed: number;
   code: string;
+  /** @nullable */
+  pixCopyPaste: string | null;
+  /** @nullable */
+  pixQrCodeBase64: string | null;
 }

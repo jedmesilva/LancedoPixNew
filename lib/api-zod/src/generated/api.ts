@@ -197,7 +197,9 @@ export const GetLanceStateResponse = zod.object({
   "expiresAt": zod.number().int(),
   "credited": zod.boolean(),
   "seed": zod.number().int(),
-  "code": zod.string()
+  "code": zod.string(),
+  "pixCopyPaste": zod.string().nullable(),
+  "pixQrCodeBase64": zod.string().nullable()
 }),zod.null()])
 }),
   "user": zod.object({
@@ -251,7 +253,7 @@ export const GetCreditPackagesResponse = zod.array(GetCreditPackagesResponseItem
 
 
 /**
- * @summary Registrar um lance, uma recarga simulada ou um pedido de resgate
+ * @summary Registrar um lance, criar uma recarga Pix ou solicitar resgate
  */
 export const postLanceActionBodyNameMin = 2;
 export const postLanceActionBodyNameMax = 80;
@@ -267,11 +269,10 @@ export const postLanceActionBodyCpfMax = 14;
 
 
 export const PostLanceActionBody = zod.object({
-  "action": zod.enum(['bid', 'createPix', 'discardPix', 'setPixState', 'redeem', 'updateName']),
+  "action": zod.enum(['bid', 'createPix', 'discardPix', 'redeem', 'updateName']),
   "amount": zod.number().optional().describe('Valor do lance na ação bid. Para createPix, envie somente packageId.'),
   "packageId": zod.string().uuid().optional().describe('ID de um pacote ativo. O preço e o bônus são consultados pelo servidor.'),
   "bidId": zod.string().uuid().optional(),
-  "paymentState": zod.enum(['pending', 'paid', 'expired', 'failed']).optional(),
   "name": zod.string().min(postLanceActionBodyNameMin).max(postLanceActionBodyNameMax).optional(),
   "pixKey": zod.string().min(1).max(postLanceActionBodyPixKeyMax).optional(),
   "keyType": zod.enum(['cpf', 'email', 'phone', 'random']).optional(),
@@ -280,7 +281,7 @@ export const PostLanceActionBody = zod.object({
 })
 
 export const PostLanceActionResponse = zod.object({
-  "result": zod.enum(['ok', 'funds', 'invalid', 'exists', 'creds', 'not-found']),
+  "result": zod.enum(['ok', 'funds', 'invalid', 'exists', 'creds', 'not-found', 'payment-error']),
   "state": zod.object({
   "serverTime": zod.number().int(),
   "cfg": zod.object({
@@ -319,7 +320,9 @@ export const PostLanceActionResponse = zod.object({
   "expiresAt": zod.number().int(),
   "credited": zod.boolean(),
   "seed": zod.number().int(),
-  "code": zod.string()
+  "code": zod.string(),
+  "pixCopyPaste": zod.string().nullable(),
+  "pixQrCodeBase64": zod.string().nullable()
 }),zod.null()])
 }),
   "user": zod.object({
@@ -358,5 +361,25 @@ export const PostLanceActionResponse = zod.object({
   "controlsEnabled": zod.boolean()
 })
 })
+
+
+/**
+ * @summary Verificar disponibilidade do endpoint de notificações do Mercado Pago
+ */
+export const MercadoPagoWebhookHealthResponse = zod.unknown()
+
+
+/**
+ * @summary Receber uma notificação de pagamento do Mercado Pago
+ */
+export const ReceiveMercadoPagoWebhookBody = zod.object({
+  "type": zod.string().optional(),
+  "action": zod.string().optional(),
+  "data": zod.object({
+  "id": zod.union([zod.string(),zod.number().int()])
+}).optional()
+})
+
+export const ReceiveMercadoPagoWebhookResponse = zod.unknown()
 
 

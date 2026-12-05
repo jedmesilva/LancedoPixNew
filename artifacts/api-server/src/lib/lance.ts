@@ -24,8 +24,6 @@ import {
 import {
   bidsTable,
   bonusesTable,
-  creditPackageBonusesTable,
-  creditPackagesTable,
   creditTopupsTable,
   db,
   disputesTable,
@@ -40,7 +38,11 @@ import {
 } from "@workspace/db";
 import { logger } from "./logger";
 import type { CurrentUser } from "./auth";
-import { calculateCreditPackageGrantCents } from "./credit-package-pricing";
+import {
+  createCreditTopup,
+  discardPendingTopup,
+  refreshMercadoPagoTopup,
+} from "./credit-topups.js";
 import {
   DISPUTE_COUNTDOWN_SECONDS,
   getDisputeCountdownDeadline,
@@ -54,7 +56,6 @@ import {
   ensurePrizeObligation,
   recordBidAllocation,
   recordDisputeCloseAdjustment,
-  recordTopupSettlement,
   releaseUnawardedPrizeReservation,
   updatePrizeCoverage,
 } from "./treasury";
@@ -71,13 +72,18 @@ import { runAutomationTick } from "./admin-automation";
 
 const START = DISPUTE_COUNTDOWN_SECONDS;
 const DISPUTE_ENGINE_INTERVAL_MS = 1_000;
-const PAYMENT_EXPIRY_SECONDS = 600;
 const MAX_AMOUNT_CENTS = 100_000_000;
 const LOCK_ID = 781_927;
 const ACTIVE_STATUSES = ["scheduled", "live", "paused"] as const;
-const PAYMENT_STATES = ["pending", "paid", "expired", "failed"] as const;
-type PaymentState = (typeof PAYMENT_STATES)[number];
-type ActionResult = "ok" | "funds" | "invalid" | "exists" | "creds" | "not-found";
+type PaymentState = "pending" | "paid" | "expired" | "failed";
+type ActionResult =
+  | "ok"
+  | "funds"
+  | "invalid"
+  | "exists"
+  | "creds"
+  | "not-found"
+  | "payment-error";
 type DisputeRecord = typeof disputesTable.$inferSelect;
 
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
@@ -732,6 +738,26 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     ]);
   const [wallet] = walletRows;
   let topup = topupRows[0];
+  if (
+    topup?.origin === "pix" &&
+    topup.status === "pending" &&
+    topup.providerPaymentId
+  ) {
+    try {
+      await refreshMercadoPagoTopup(topup.providerPaymentId);
+      const [refreshedTopup] = await db
+        .select()
+        .from(creditTopupsTable)
+        .where(eq(creditTopupsTable.id, topup.id))
+        .limit(1);
+      if (refreshedTopup) topup = refreshedTopup;
+    } catch {
+      logger.warn(
+        { topupId: topup.id },
+        "Could not refresh pending Mercado Pago payment",
+      );
+    }
+  }
   const balanceCents = wallet?.balanceCents ?? 0n;
   let payment: LanceStateOutput["wallet"]["pay"] = null;
   if (topup?.status === "pending" && topup.expiresAt.getTime() <= now) {
@@ -754,7 +780,11 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
       expiresAt: topup.expiresAt.getTime(),
       credited: topup.status === "paid",
       seed: 0,
-      code: "SIMULADO",
+      code: topup.origin === "test" ? "SIMULADO" : "PIX",
+      pixCopyPaste:
+        topup.origin === "pix" ? topup.pixCopyPaste || null : null,
+      pixQrCodeBase64:
+        topup.origin === "pix" ? topup.pixQrCodeBase64 : null,
     };
   }
 
@@ -881,25 +911,6 @@ async function getState(user: CurrentUser | null): Promise<LanceStateOutput> {
     redeemable,
     controlsEnabled: false,
   });
-}
-
-async function getLatestActiveTopup(
-  transaction: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  userId: string,
-) {
-  const [topup] = await transaction
-    .select()
-    .from(creditTopupsTable)
-    .where(
-      and(
-        eq(creditTopupsTable.userId, userId),
-        eq(creditTopupsTable.status, "pending"),
-      ),
-    )
-    .orderBy(desc(creditTopupsTable.createdAt))
-    .limit(1)
-    .for("update");
-  return topup;
 }
 
 async function placeBid(userId: string, amount: number): Promise<ActionResult> {
@@ -1049,158 +1060,6 @@ async function placeBid(userId: string, amount: number): Promise<ActionResult> {
   });
 }
 
-async function createCreditTopup(
-  userId: string,
-  packageId: string,
-): Promise<ActionResult> {
-  return db.transaction(async (transaction) => {
-    const [selectedPackage] = await transaction
-      .select({
-        id: creditPackagesTable.id,
-        priceCents: creditPackagesTable.priceCents,
-        bonusCents: creditPackageBonusesTable.amountCents,
-      })
-      .from(creditPackagesTable)
-      .leftJoin(
-        creditPackageBonusesTable,
-        eq(creditPackageBonusesTable.packageId, creditPackagesTable.id),
-      )
-      .where(
-        and(
-          eq(creditPackagesTable.id, packageId),
-          eq(creditPackagesTable.active, true),
-        ),
-      )
-      .limit(1);
-    if (!selectedPackage) return "invalid";
-
-    const bonusCents = selectedPackage.bonusCents ?? 0n;
-    if (
-      calculateCreditPackageGrantCents(selectedPackage.priceCents, bonusCents) >
-      BigInt(MAX_AMOUNT_CENTS)
-    ) {
-      return "invalid";
-    }
-
-    const active = await getLatestActiveTopup(transaction, userId);
-    const now = new Date();
-    if (active && active.expiresAt > now) return "exists";
-    if (active) {
-      await transaction
-        .update(creditTopupsTable)
-        .set({ status: "expired", updatedAt: now })
-        .where(eq(creditTopupsTable.id, active.id));
-    }
-
-    const txid = `SIM-${randomUUID()}`;
-    await transaction.insert(creditTopupsTable).values({
-      userId,
-      packageId: selectedPackage.id,
-      amountCents: selectedPackage.priceCents,
-      bonusCents,
-      origin: "test",
-      status: "pending",
-      txid,
-      pixCopyPaste: "SIMULACAO-SEM-PIX",
-      expiresAt: new Date(now.getTime() + PAYMENT_EXPIRY_SECONDS * 1000),
-    });
-    return "ok";
-  });
-}
-
-async function changeSimulatedTopupState(
-  userId: string,
-  nextState: PaymentState,
-): Promise<ActionResult> {
-  if (nextState === "pending" || !PAYMENT_STATES.includes(nextState)) {
-    return "invalid";
-  }
-
-  return db.transaction(async (transaction) => {
-    const topup = await getLatestActiveTopup(transaction, userId);
-    if (!topup) return "not-found";
-
-    const now = new Date();
-    if (topup.expiresAt <= now && nextState === "paid") {
-      await transaction
-        .update(creditTopupsTable)
-        .set({ status: "expired", updatedAt: now })
-        .where(eq(creditTopupsTable.id, topup.id));
-      return "invalid";
-    }
-
-    if (nextState === "paid") {
-      const origin = topup.origin === "legacy" ? "test" : topup.origin;
-      if (origin !== "test") return "invalid";
-
-      const [wallet] = await transaction
-        .select()
-        .from(walletsTable)
-        .where(eq(walletsTable.userId, userId))
-        .limit(1)
-        .for("update");
-      if (!wallet) return "invalid";
-      const creditsGranted = calculateCreditPackageGrantCents(
-        topup.amountCents,
-        topup.bonusCents,
-      );
-      const newBalance = wallet.balanceCents + creditsGranted;
-      await transaction
-        .update(walletsTable)
-        .set({ balanceCents: newBalance, updatedAt: now })
-        .where(eq(walletsTable.userId, userId));
-      const [entry] = await transaction
-        .insert(walletEntriesTable)
-        .values({
-          userId,
-          type: "topup",
-          amountCents: creditsGranted,
-          balanceAfterCents: newBalance,
-          origin,
-          refType: "credit_topup",
-          refId: topup.id,
-        })
-        .returning();
-      await transaction
-        .update(creditTopupsTable)
-        .set({
-          origin,
-          status: "paid",
-          paidAt: now,
-          walletEntryId: entry.id,
-          updatedAt: now,
-        })
-        .where(eq(creditTopupsTable.id, topup.id));
-      await recordTopupSettlement(transaction, {
-        id: topup.id,
-        userId,
-        amountCents: topup.amountCents,
-        bonusCents: topup.bonusCents,
-        origin,
-      });
-      return "ok";
-    }
-
-    await transaction
-      .update(creditTopupsTable)
-      .set({ status: nextState, updatedAt: now })
-      .where(eq(creditTopupsTable.id, topup.id));
-    return "ok";
-  });
-}
-
-async function discardPendingTopup(userId: string): Promise<ActionResult> {
-  return db.transaction(async (transaction) => {
-    const topup = await getLatestActiveTopup(transaction, userId);
-    if (!topup) return "not-found";
-    await transaction
-      .update(creditTopupsTable)
-      .set({ status: "expired", updatedAt: new Date() })
-      .where(eq(creditTopupsTable.id, topup.id));
-    return "ok";
-  });
-}
-
 async function requestPayout(
   userId: string,
   action: LanceActionInput,
@@ -1284,14 +1143,10 @@ async function applyAction(
         : "invalid";
     case "createPix":
       return user && action.packageId
-        ? createCreditTopup(user.id, action.packageId)
+        ? createCreditTopup(user.id, user.email, action.packageId)
         : "invalid";
     case "discardPix":
       return user ? discardPendingTopup(user.id) : "invalid";
-    case "setPixState":
-      return user && action.paymentState
-        ? changeSimulatedTopupState(user.id, action.paymentState)
-        : "invalid";
     case "redeem":
       return user ? requestPayout(user.id, action) : "invalid";
     case "updateName":

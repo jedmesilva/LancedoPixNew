@@ -13,6 +13,8 @@ tags:
     description: Contas e sessões
   - name: lance
     description: Disputas, lances e carteira
+  - name: payments
+    description: Cobranças Pix e notificações do Mercado Pago
 paths:
   /healthz:
     get:
@@ -195,7 +197,7 @@ paths:
     post:
       operationId: postLanceAction
       tags: [lance]
-      summary: Registrar um lance, uma recarga simulada ou um pedido de resgate
+      summary: Registrar um lance, criar uma recarga Pix ou solicitar resgate
       requestBody:
         required: true
         content:
@@ -215,8 +217,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /payments/mercadopago/webhook:
+    get:
+      operationId: mercadoPagoWebhookHealth
+      tags: [payments]
+      summary: Verificar disponibilidade do endpoint de notificações do Mercado Pago
+      responses:
+        "200":
+          description: Endpoint disponível para notificações
+    post:
+      operationId: receiveMercadoPagoWebhook
+      tags: [payments]
+      summary: Receber uma notificação de pagamento do Mercado Pago
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MercadoPagoWebhookInput"
+      responses:
+        "200":
+          description: Notificação recebida ou ignorada com segurança
+        "401":
+          description: Assinatura inválida
+        "503":
+          description: Falha temporária ao consultar o pagamento no Mercado Pago
 components:
   schemas:
+    MercadoPagoWebhookInput:
+      type: object
+      properties:
+        type: { type: string }
+        action: { type: string }
+        data:
+          type: object
+          properties:
+            id: { type: [string, integer] }
+          required: [id]
     HealthStatus:
       type: object
       properties:
@@ -288,7 +325,9 @@ components:
         credited: { type: boolean }
         seed: { type: integer }
         code: { type: string }
-      required: [id, amt, bonusAmt, state, left, expiresAt, credited, seed, code]
+        pixCopyPaste: { type: [string, "null"] }
+        pixQrCodeBase64: { type: [string, "null"] }
+      required: [id, amt, bonusAmt, state, left, expiresAt, credited, seed, code, pixCopyPaste, pixQrCodeBase64]
     Wallet:
       type: object
       properties:
@@ -385,7 +424,7 @@ components:
       properties:
         action:
           type: string
-          enum: [bid, createPix, discardPix, setPixState, redeem, updateName]
+          enum: [bid, createPix, discardPix, redeem, updateName]
         amount:
           type: number
           description: Valor do lance na ação bid. Para createPix, envie somente packageId.
@@ -394,7 +433,6 @@ components:
           format: uuid
           description: ID de um pacote ativo. O preço e o bônus são consultados pelo servidor.
         bidId: { type: string, format: uuid }
-        paymentState: { type: string, enum: [pending, paid, expired, failed] }
         name: { type: string, minLength: 2, maxLength: 80 }
         pixKey: { type: string, minLength: 1, maxLength: 254 }
         keyType: { type: string, enum: [cpf, email, phone, random] }
@@ -416,6 +454,6 @@ components:
     LanceActionResponse:
       type: object
       properties:
-        result: { type: string, enum: [ok, funds, invalid, exists, creds, not-found] }
+        result: { type: string, enum: [ok, funds, invalid, exists, creds, not-found, payment-error] }
         state: { $ref: "#/components/schemas/LanceState" }
       required: [result, state]

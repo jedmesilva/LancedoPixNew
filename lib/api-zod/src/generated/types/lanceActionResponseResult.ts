@@ -16,4 +16,5 @@ export const LanceActionResponseResult = {
   exists: 'exists',
   creds: 'creds',
   'not-found': 'not-found',
+  'payment-error': 'payment-error',
 } as const;

@@ -33,6 +33,8 @@ export const creditTopupsTable = pgTable(
     status: text("status").notNull(),
     txid: text("txid").notNull().unique(),
     pixCopyPaste: text("pix_copy_paste").notNull(),
+    providerPaymentId: text("provider_payment_id"),
+    pixQrCodeBase64: text("pix_qr_code_base64"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     walletEntryId: bigint("wallet_entry_id", { mode: "bigint" }).references(
@@ -65,6 +67,9 @@ export const creditTopupsTable = pgTable(
       sql`${table.status} <> 'paid' OR (${table.paidAt} IS NOT NULL AND ${table.walletEntryId} IS NOT NULL)`,
     ),
     uniqueIndex("credit_topups_wallet_entry_unique").on(table.walletEntryId),
+    uniqueIndex("credit_topups_provider_payment_id_unique")
+      .on(table.providerPaymentId)
+      .where(sql`${table.providerPaymentId} IS NOT NULL`),
     index("credit_topups_user_created_idx").on(
       table.userId,
       table.createdAt.desc(),

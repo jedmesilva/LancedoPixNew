@@ -7,7 +7,6 @@
  */
 import type { LanceActionAction } from './lanceActionAction';
 import type { LanceActionKeyType } from './lanceActionKeyType';
-import type { LanceActionPaymentState } from './lanceActionPaymentState';
 
 export interface LanceAction {
   action: LanceActionAction;
@@ -16,7 +15,6 @@ export interface LanceAction {
   /** ID de um pacote ativo. O preço e o bônus são consultados pelo servidor. */
   packageId?: string;
   bidId?: string;
-  paymentState?: LanceActionPaymentState;
   /**
      * @minLength 2
      * @maxLength 80

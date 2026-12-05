@@ -5,6 +5,16 @@
  * API de contas, carteira e disputas do Lance do Pix
  * OpenAPI spec version: 1.0.0
  */
+export type MercadoPagoWebhookInputData = {
+  id: string | number;
+};
+
+export interface MercadoPagoWebhookInput {
+  type?: string;
+  action?: string;
+  data?: MercadoPagoWebhookInputData;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -103,6 +113,10 @@ export interface Payment {
   credited: boolean;
   seed: number;
   code: string;
+  /** @nullable */
+  pixCopyPaste: string | null;
+  /** @nullable */
+  pixQrCodeBase64: string | null;
 }
 
 export interface Wallet {
@@ -267,19 +281,8 @@ export const LanceActionAction = {
   bid: 'bid',
   createPix: 'createPix',
   discardPix: 'discardPix',
-  setPixState: 'setPixState',
   redeem: 'redeem',
   updateName: 'updateName',
-} as const;
-
-export type LanceActionPaymentState = typeof LanceActionPaymentState[keyof typeof LanceActionPaymentState];
-
-
-export const LanceActionPaymentState = {
-  pending: 'pending',
-  paid: 'paid',
-  expired: 'expired',
-  failed: 'failed',
 } as const;
 
 export type LanceActionKeyType = typeof LanceActionKeyType[keyof typeof LanceActionKeyType];
@@ -299,7 +302,6 @@ export interface LanceAction {
   /** ID de um pacote ativo. O preço e o bônus são consultados pelo servidor. */
   packageId?: string;
   bidId?: string;
-  paymentState?: LanceActionPaymentState;
   /**
      * @minLength 2
      * @maxLength 80
@@ -344,6 +346,7 @@ export const LanceActionResponseResult = {
   exists: 'exists',
   creds: 'creds',
   'not-found': 'not-found',
+  'payment-error': 'payment-error',
 } as const;
 
 export interface LanceActionResponse {

@@ -13,7 +13,6 @@ export const LanceActionAction = {
   bid: 'bid',
   createPix: 'createPix',
   discardPix: 'discardPix',
-  setPixState: 'setPixState',
   redeem: 'redeem',
   updateName: 'updateName',
 } as const;
